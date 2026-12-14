@@ -85,3 +85,17 @@ def test_audit_accepts_normal_weekend_and_small_moves():
     idx = pd.to_datetime(["2026-06-05", "2026-06-08", "2026-06-09"])
     s = pd.Series([100.0, 100.5, 101.0], index=idx)
     assert audit_price_series(s) == []
+
+
+from scripts.run_baseline import yahoo_symbol
+
+
+def test_exchange_mapping_for_euronext_paris():
+    row = pd.Series({"ticker": "MCEU", "listing_venue": "Euronext Paris"})
+    assert yahoo_symbol(row) == "MCEU.PA"
+
+
+def test_exchange_mapping_for_borsa_italiana_quality_etfs():
+    for ticker in ("IWQU", "IEQU"):
+        row = pd.Series({"ticker": ticker, "listing_venue": "Borsa Italiana"})
+        assert yahoo_symbol(row) == ticker + ".MI"
