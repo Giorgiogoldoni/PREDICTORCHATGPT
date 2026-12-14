@@ -28,12 +28,12 @@ Totale iniziale: **38 ETF / ISIN distinti**. Il file consolidato è `data/univer
 
 ## Orizzonti e confronto
 
-Ogni ETF è valutato separatamente a 5, 10, 20 e 60 sedute. I benchmark globali servono come riferimenti, non come sostituti dei singoli ETF geografici/tematici. I risultati si riportano per ETF, categoria e famiglia.
+Ogni ETF è valutato separatamente esclusivamente a **10 e 20 sedute**. Gli orizzonti 5 e 60 sedute sono fuori dal perimetro corrente. I benchmark globali servono come riferimenti, non come sostituti dei singoli ETF geografici/tematici. I risultati si riportano per ETF, categoria e famiglia.
 
 ## Provenienza
 
 - FactorChatGPT: https://github.com/Giorgiogoldoni/Factorchatgpt/blob/main/data/factor_universe.csv
 - Catalogo core: https://github.com/Giorgiogoldoni/core/blob/main/data/tickers_universe.json (snapshot 2026-12-12)
-- Il mapping dei prodotti MSCI e dei relativi ETF è coerente con le famiglie di indici e prodotti elencati da MSCI: https://www.msci.com/indexes
+- Mapping verificato nel registro: IWQU.MI e IEQU.MI sono le linee Borsa Italiana; MCEU è quotato su Euronext Paris e viene mappato a MCEU.PA (Xetra: MJMT.DE). Fonti: BlackRock, Borsa Italiana e Amundi, riportate nelle singole righe di `data/universe_registry.csv`.
 
 **Stato:** universo iniziale definito, non ancora congelato definitivamente per il test finale finché non termina la verifica tecnica delle quotazioni e della copertura storica.
