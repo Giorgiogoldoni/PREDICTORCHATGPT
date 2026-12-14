@@ -8,25 +8,14 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from predictorchatgpt.engine import audit_price_series, evaluate_forecasts, forecast_frame
+from predictorchatgpt.engine import audit_price_series, evaluate_forecasts, forecast_frame, resolve_yahoo_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY, DATA, REPORTS = ROOT / "data/universe_registry.csv", ROOT / "data/prices", ROOT / "reports"
 
 
 def yahoo_symbol(row):
-    ticker, venue = str(row.get("ticker", "")).strip(), str(row.get("listing_venue", "")).lower()
-    if not ticker or ticker.lower() == "nan":
-        return None
-    if "." in ticker:
-        return ticker
-    if "borsa italiana" in venue or "euronext milan" in venue:
-        return ticker + ".MI"
-    if "xetra" in venue:
-        return ticker + ".DE"
-    if "euronext paris" in venue:
-        return ticker + ".PA"
-    return None
+    return resolve_yahoo_symbol(row.get("ticker", ""), row.get("listing_venue", ""))
 
 
 def main():
