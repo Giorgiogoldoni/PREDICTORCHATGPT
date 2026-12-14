@@ -11,29 +11,28 @@ Il motore scarica prezzi giornalieri Yahoo Finance con prezzi adjusted (`auto_ad
 
 Ogni modello genera target separati a 10 e 20 sedute. La valutazione scarta i target non ancora maturati e usa le sedute effettive della serie.
 
-## Metriche aggiornate
-Per ETF, modello e orizzonte vengono riportati:
-- MAE e RMSE;
-- MAE della baseline rendimento zero e skill relativo (1 - MAE modello / MAE zero);
-- accuratezza direzionale e balanced accuracy;
-- copertura direzionale (quota di previsioni con segno non nullo);
-- correlazione, numerosità e categoria.
+## Metriche
+Per ETF, modello e orizzonte vengono riportati MAE, RMSE, skill rispetto al rendimento zero, accuratezza direzionale, balanced accuracy, copertura direzionale e correlazione. La baseline zero non esprime una direzione: le sue metriche direzionali sono N/A.
 
-La baseline zero non esprime una direzione: accuratezza direzionale e balanced accuracy sono quindi lasciate vuote (N/A), non conteggiate come errori. La balanced accuracy dei modelli direzionali è calcolata come media di sensibilità e specificità sui rendimenti positivi e negativi.
+## Gate qualità dati
+Prima di generare previsioni, il motore distingue:
+- **Salto giornaliero anomalo:** variazione assoluta >=50% tra osservazioni distanti al massimo 7 giorni di calendario. L'ETF passa a `data_quality_review` e viene escluso dal calcolo fino alla revisione.
+- **Lacuna storica:** distanza superiore a 7 giorni di calendario tra due osservazioni. Non viene trattata come rendimento giornaliero; viene segnalata come `calendar_gap_gt_7_days`. Anche questi dati sono esclusi dalla modellazione finché la serie non è verificata.
+- **Storico insufficiente:** meno di 253 prezzi validi, quindi non produce previsioni.
 
-## Audit qualità dati
-Il processo crea anche `reports/price_quality_flags.csv`. Ogni variazione giornaliera assoluta pari o superiore al 50% viene segnalata per revisione; non viene corretta o eliminata automaticamente. Una variazione anomala può dipendere da errore del provider, split, distribuzione o altro evento societario: va verificata prima di interpretare i risultati.
+Le anomalie non vengono mai corrette automaticamente. I prezzi originali del provider sono conservati nel report/artifact e la serie normalizzata close-only viene salvata in `data/prices/`. Il report `reports/price_quality_flags.csv` include data, rendimento (se è un vero intervallo giornaliero), distanza in giorni, tipo di anomalia e azione richiesta.
 
-I report attesi sono sempre creati, anche se il download non produce previsioni: `data_coverage.csv`, `walkforward_predictions.csv`, `baseline_metrics_by_etf.csv` e `price_quality_flags.csv`.
+## Report
+Il processo crea sempre `data_coverage.csv`, `walkforward_predictions.csv`, `baseline_metrics_by_etf.csv` e `price_quality_flags.csv`, anche quando non ci sono dati validi. Un ETF in revisione qualità non entra nelle metriche aggregate.
 
 ## Esecuzione
 ```bash
 python scripts/run_baseline.py --period max
 ```
 
-## Limiti ancora aperti
+## Limiti aperti
 - Yahoo Finance è una fonte gratuita, non istituzionale; ticker e venue devono essere verificati.
-- Il motore usa prezzi adjusted ma non gestisce ancora completamente cambi valuta, sospensioni o anomalie del provider.
-- Le previsioni giornaliere hanno target sovrapposti: le metriche restano descrittive. Prima di inferenze o promozioni servono campioni non sovrapposti o errori standard HAC/Newey-West, holdout intatto, embargo e correzione multiple testing.
+- Prezzi adjusted, cambi valuta, sospensioni e corporate action richiedono ulteriori controlli.
+- I target giornalieri a 10/20 sedute si sovrappongono: servono campioni non sovrapposti o errori standard HAC/Newey-West, embargo e correzione multiple testing.
 - Le previsioni non sono ancora archiviate in un registro immutabile prima della maturazione.
 - Nessun modello è validato e nessun segnale operativo viene prodotto.
