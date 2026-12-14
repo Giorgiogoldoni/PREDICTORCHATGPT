@@ -87,15 +87,13 @@ def test_audit_accepts_normal_weekend_and_small_moves():
     assert audit_price_series(s) == []
 
 
-from scripts.run_baseline import yahoo_symbol
+from predictorchatgpt.engine import resolve_yahoo_symbol
 
 
 def test_exchange_mapping_for_euronext_paris():
-    row = pd.Series({"ticker": "MCEU", "listing_venue": "Euronext Paris"})
-    assert yahoo_symbol(row) == "MCEU.PA"
+    assert resolve_yahoo_symbol("MCEU", "Euronext Paris") == "MCEU.PA"
 
 
 def test_exchange_mapping_for_borsa_italiana_quality_etfs():
     for ticker in ("IWQU", "IEQU"):
-        row = pd.Series({"ticker": ticker, "listing_venue": "Borsa Italiana"})
-        assert yahoo_symbol(row) == ticker + ".MI"
+        assert resolve_yahoo_symbol(ticker, "Borsa Italiana") == ticker + ".MI"
