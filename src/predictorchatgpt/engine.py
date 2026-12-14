@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 import numpy as np
 import pandas as pd
+
 HORIZONS = (10, 20)
+
 
 def kama(close: pd.Series, er_window: int = 10, fast: int = 2, slow: int = 30) -> pd.Series:
     close = close.astype(float)
@@ -26,8 +29,10 @@ def kama(close: pd.Series, er_window: int = 10, fast: int = 2, slow: int = 30) -
             out.loc[idx] = out.loc[prev] + smoothing.loc[idx] * (close.loc[idx] - out.loc[prev])
     return out
 
+
 def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
     s = close.dropna().astype(float).sort_index()
+    s = s[np.isfinite(s) & (s > 0)]
     if s.index.has_duplicates:
         s = s[~s.index.duplicated(keep="last")]
     logret = np.log(s / s.shift(1))
@@ -35,8 +40,9 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
     out = []
     for i in range(min_history, len(s)):
         date, price = s.index[i], s.iloc[i]
-        hist_r = logret.iloc[:i + 1].dropna()
-        if len(hist_r) < min_history - 1 or not np.isfinite(price) or price <= 0:
+        # At date i, all features use data available no later than i.
+        hist_r = logret.iloc[1:i + 1].dropna()
+        if len(hist_r) < min_history - 1:
             continue
         row = {"date": date, "close": price}
         for h in HORIZONS:
@@ -46,6 +52,7 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
                 row[f"momentum{lookback}_{h}d"] = float(np.log(price / s.iloc[i-lookback]) * h / lookback) if i >= lookback else np.nan
             row[f"kama_slope_{h}d"] = float(np.log(km.iloc[i] / km.iloc[i-10]) * h / 10) if i >= 10 and pd.notna(km.iloc[i-10]) and km.iloc[i-10] > 0 and pd.notna(km.iloc[i]) and km.iloc[i] > 0 else np.nan
             if i >= 20:
+                # Prior 20 completed sessions; current close is not used to set channel bounds.
                 upper, lower = s.iloc[i-20:i].max(), s.iloc[i-20:i].min()
                 position = (price - lower) / (upper - lower) if upper > lower else 0.5
                 sigma = float(vol20.iloc[i]) if pd.notna(vol20.iloc[i]) else 0.0
@@ -55,8 +62,23 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
         out.append(row)
     return pd.DataFrame(out)
 
+
+def _balanced_accuracy(actual: pd.Series, predicted: pd.Series) -> float:
+    actual_sign = np.sign(actual)
+    pred_sign = np.sign(predicted)
+    valid = pred_sign != 0
+    actual_sign, pred_sign = actual_sign[valid], pred_sign[valid]
+    if not len(actual_sign) or not (actual_sign > 0).any() or not (actual_sign < 0).any():
+        return np.nan
+    sensitivity = float((pred_sign[actual_sign > 0] > 0).mean())
+    specificity = float((pred_sign[actual_sign < 0] < 0).mean())
+    return (sensitivity + specificity) / 2
+
+
 def evaluate_forecasts(close: pd.Series, forecasts: pd.DataFrame, ticker: str):
     s = close.dropna().astype(float).sort_index()
+    s = s[np.isfinite(s) & (s > 0)]
+    s = s[~s.index.duplicated(keep="last")]
     rows = []
     for _, f in forecasts.iterrows():
         date = pd.Timestamp(f["date"])
@@ -72,11 +94,26 @@ def evaluate_forecasts(close: pd.Series, forecasts: pd.DataFrame, ticker: str):
                 if pd.notna(pred) and np.isfinite(float(pred)):
                     rows.append({"ticker": ticker, "date": date, "horizon": h, "model": col.rsplit(f"_{h}d", 1)[0], "prediction": float(pred), "actual": actual})
     detail = pd.DataFrame(rows)
-    cols = ["ticker", "horizon", "model", "n", "mae", "rmse", "directional_accuracy", "correlation"]
+    cols = ["ticker", "horizon", "model", "n", "mae", "rmse", "mae_zero_baseline", "mae_skill_vs_zero", "directional_accuracy", "balanced_accuracy", "directional_coverage", "correlation"]
     if detail.empty:
         return detail, pd.DataFrame(columns=cols)
     detail["abs_error"] = (detail.prediction - detail.actual).abs()
     detail["sq_error"] = (detail.prediction - detail.actual) ** 2
-    detail["direction_hit"] = (np.sign(detail.prediction) == np.sign(detail.actual)).astype(float)
-    metrics = detail.groupby(["ticker", "horizon", "model"], as_index=False).agg(n=("actual", "size"), mae=("abs_error", "mean"), rmse=("sq_error", lambda x: float(np.sqrt(x.mean()))), directional_accuracy=("direction_hit", "mean"), correlation=("prediction", lambda x: float(x.corr(detail.loc[x.index, "actual"])) if len(x) > 1 else np.nan))
-    return detail, metrics
+    # A zero forecast has no directional opinion: do not score it as a wrong call.
+    detail["direction_hit"] = np.where(detail.prediction == 0, np.nan, (np.sign(detail.prediction) == np.sign(detail.actual)).astype(float))
+    detail["direction_covered"] = (detail.prediction != 0).astype(float)
+    records = []
+    for (symbol, horizon, model), group in detail.groupby(["ticker", "horizon", "model"]):
+        mae = float(group.abs_error.mean())
+        zero_mae = float(group.actual.abs().mean())
+        nonzero = group[group.prediction != 0]
+        records.append({
+            "ticker": symbol, "horizon": horizon, "model": model, "n": len(group),
+            "mae": mae, "rmse": float(np.sqrt(group.sq_error.mean())),
+            "mae_zero_baseline": zero_mae, "mae_skill_vs_zero": 1.0 - mae / zero_mae if zero_mae > 0 else np.nan,
+            "directional_accuracy": float(nonzero.direction_hit.mean()) if len(nonzero) else np.nan,
+            "balanced_accuracy": _balanced_accuracy(group.actual, group.prediction),
+            "directional_coverage": float(group.direction_covered.mean()),
+            "correlation": float(group.prediction.corr(group.actual)) if len(group) > 1 else np.nan,
+        })
+    return detail, pd.DataFrame(records, columns=cols)
