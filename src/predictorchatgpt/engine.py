@@ -155,3 +155,20 @@ def audit_price_series(
                 "action": "REVIEW_PROVIDER_OR_CORPORATE_ACTION; NOT_AUTO_CORRECTED",
             })
     return flags
+
+
+def resolve_yahoo_symbol(ticker: str, venue: str) -> str | None:
+    """Map a registry ticker and exchange to its Yahoo Finance suffix."""
+    ticker = str(ticker or "").strip()
+    venue = str(venue or "").strip().lower()
+    if not ticker or ticker.lower() == "nan":
+        return None
+    if "." in ticker:
+        return ticker
+    if "borsa italiana" in venue or "euronext milan" in venue:
+        return ticker + ".MI"
+    if "xetra" in venue:
+        return ticker + ".DE"
+    if "euronext paris" in venue:
+        return ticker + ".PA"
+    return None
