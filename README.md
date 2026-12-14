@@ -17,6 +17,12 @@ Valutare se modelli statistici e foundation model riescano a prevedere rendiment
 - Nessuna promozione di un modello sulla base di pochi ETF o di un singolo periodo.
 - Nessuna integrazione operativa nei repository esistenti senza validazione indipendente.
 
+## Universo ETF
+
+Il nucleo iniziale comprende i 22 ETF del catalogo FactorChatGPT, integrati da 16 benchmark/geografie/settori/temi selezionati dal catalogo core. Le fonti sono conservate separatamente e consolidate in `data/universe_registry.csv`. I ticker e la copertura storica del supplemento restano soggetti a verifica tecnica prima dei test.
+
+Dettagli e regole: [docs/UNIVERSE.md](docs/UNIVERSE.md).
+
 ## Modelli in valutazione
 | Modello | Ruolo | Stato iniziale |
 |---|---|---|
