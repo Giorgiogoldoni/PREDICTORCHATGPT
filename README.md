@@ -4,16 +4,22 @@
 Laboratorio indipendente per studiare e validare previsioni quantitative su ETF. Il progetto non produce ancora segnali operativi e non alimenta BIGCHATGPT o Geografiachatgpt.
 
 ## Obiettivo
-Valutare se modelli statistici e foundation model riescano a prevedere rendimenti e rischio degli ETF in modo **ripetibile, causale e migliore di benchmark semplici**.
+Valutare se modelli statistici, indicatori tecnici e foundation model riescano a prevedere i rendimenti degli ETF in modo **ripetibile, causale e migliore di benchmark semplici**.
+
+## Perimetro principale
+La ricerca è concentrata esclusivamente su:
+- **10 sedute future**;
+- **20 sedute future**.
+
+I due orizzonti saranno testati e riportati separatamente. Gli orizzonti 5 e 60 sedute sono fuori dal perimetro primario.
 
 ## Principi non negoziabili
-- Universo ETF definito prima dei test e suddiviso per categoria: geografici, tematici, globali e settoriali.
-- Orizzonti separati: 5, 10, 20 e 60 sedute.
+- Universo ETF definito prima dei test e suddiviso per categoria: factor, geografici, tematici, globali e settoriali.
 - Walk-forward e out-of-sample cronologico; nessun dato futuro nelle feature.
 - Previsioni archiviate prima della maturazione del target.
 - Benchmark obbligatori: rendimento zero, media storica, momentum semplice e buy-and-hold dove pertinente.
 - Metriche sia di errore sia direzionali; risultati aggregati e per regime di mercato.
-- Correzione per multiple testing e pubblicazione dei campioni effettivi.
+- Correzione per multiple testing e gestione della sovrapposizione dei target a 10/20 sedute.
 - Nessuna promozione di un modello sulla base di pochi ETF o di un singolo periodo.
 - Nessuna integrazione operativa nei repository esistenti senza validazione indipendente.
 
@@ -27,8 +33,9 @@ Dettagli e regole: [docs/UNIVERSE.md](docs/UNIVERSE.md).
 | Modello | Ruolo | Stato iniziale |
 |---|---|---|
 | Baseline statistiche | Riferimento minimo obbligatorio | Da implementare |
+| Motori tecnici | ROC, momentum, KAMA/KAMA Cloud, KAMAL5, Donchian | Da implementare e validare |
 | Chronos-3 | Forecast probabilistico generalista | Da valutare |
-| TimesFM 2.5 | Baseline foundation model | Da valutare |
+| TimesFM 2.5 | Foundation model generalista | Da valutare |
 | KiT | Modello finanziario OHLCV | Da valutare; requisiti hardware/licenza da verificare |
 | Ensemble | Combinazione di modelli | Ammesso solo se migliora OOS |
 
@@ -37,7 +44,7 @@ I modelli non sono considerati validati solo perché disponibili su GitHub o per
 ## Struttura
 - `docs/`: protocollo, universo, criteri di promozione.
 - `models/`: adapter e configurazioni dei modelli.
-- `experiments/`: esperimenti distinti per orizzonte.
+- `experiments/`: esperimenti separati per 10 e 20 sedute.
 - `validation/`: walk-forward, holdout, benchmark e regimi.
 - `reports/`: risultati riproducibili.
 - `src/`: codice comune.
@@ -53,4 +60,4 @@ Il primo workflow esegue controlli statici e test automatici. I test previsional
 Le licenze dei repository e dei pesi esterni devono essere controllate separatamente prima di copiare codice, distribuire pesi o usare un modello in produzione. In particolare, verificare le condizioni di KiT e distinguere TimesFM 2.5 da versioni successive con termini differenti.
 
 ---
-Aggiornamento iniziale: 2026-12-14.
+Aggiornamento: 2026-12-14.
