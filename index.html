@@ -50,40 +50,25 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <section>
 <h2>Stato del laboratorio</h2>
 <div class="grid">
-<div class="card"><div class="kpi good">33 / 38</div><div class="small">ETF con dati e storico sufficiente nel primo run</div></div>
-<div class="card"><div class="kpi">6</div><div class="small">Modelli baseline confrontati</div></div>
-<div class="card"><div class="kpi">894.636</div><div class="small">Righe di previsioni generate e valutate nel report</div></div>
+<div class="card"><div class="kpi warn">Da verificare</div><div class="small">ETF valutabili dopo il nuovo gate qualità</div></div>
+<div class="card"><div class="kpi">6</div><div class="small">Baseline statistiche e tecniche nel test iniziale</div></div>
+<div class="card"><div class="kpi warn">Provvisorie</div><div class="small">Metriche del primo artifact da ricalcolare dopo il controllo qualità</div></div>
 </div>
 <p class="small">Il primo workflow ha completato con successo test, audit dati e walk-forward. Un aggiornamento metodologico è ora in esecuzione: il successo tecnico non equivale a validazione predittiva.</p>
 </section>
 
 <section>
-<h2>Primi risultati baseline</h2>
-<p>Mediana del MAE sui singoli ETF. Valori più bassi indicano un errore assoluto inferiore; le metriche sono ancora descrittive.</p>
-<div class="grid">
-<div class="card"><h3>Orizzonte 10 sedute</h3><div class="kpi">2,45%</div><div class="small">Media storica · MAE mediano</div><p class="small">Rendimento zero: 2,46%</p></div>
-<div class="card"><h3>Orizzonte 20 sedute</h3><div class="kpi">3,43%</div><div class="small">Media storica · MAE mediano</div><p class="small">Rendimento zero: 3,49%</p></div>
-<div class="card"><h3>Esito preliminare</h3><div class="kpi warn">Non promosso</div><div class="small">Nessun modello tecnico ha dimostrato finora un vantaggio robusto.</div></div>
-</div>
-<table>
-<thead><tr><th>Modello</th><th>MAE 10 sedute</th><th>MAE 20 sedute</th></tr></thead>
-<tbody>
-<tr><td>Rendimento zero</td><td>2,46%</td><td>3,49%</td></tr>
-<tr><td><strong>Media storica</strong></td><td><strong>2,45%</strong></td><td><strong>3,43%</strong></td></tr>
-<tr><td>Momentum 20</td><td>3,13%</td><td>5,09%</td></tr>
-<tr><td>Momentum 60</td><td>2,70%</td><td>4,01%</td></tr>
-<tr><td>Pendenza KAMA</td><td>3,12%</td><td>5,09%</td></tr>
-<tr><td>Donchian 20</td><td>3,39%</td><td>4,68%</td></tr>
-</tbody></table>
-<p class="small">I valori sono una fotografia esplorativa del primo run, non una stima di rendimento investibile né una prova di superiorità statistica.</p>
+<h2>Risultati baseline: sospesi in attesa di ricalcolo</h2>
+<p>Non mostriamo più i valori aggregati del primo run: un prezzo anomalo su SPEQ.MI ha contaminato le metriche e il precedente audit non distingueva correttamente le lacune pluriennali dai rendimenti giornalieri. I risultati saranno ripubblicati dopo il nuovo backtest con il gate qualità attivo.</p>
+<div class="note"><strong>Decisione metodologica:</strong> SPEQ.MI è escluso temporaneamente per un salto di prezzo di circa 100 volte seguito da un ritorno al livello precedente. NDIA.MI viene classificato come storico insufficiente con una lacuna pluriennale, non come perdita giornaliera. Nessun modello viene promosso sulla base dei vecchi numeri.</div>
 </section>
 
 <section>
 <h2>Qualità dei dati: verifica prioritaria</h2>
 <div class="note"><strong>Attenzione:</strong> sono emerse anomalie di prezzo, tra cui un salto di circa 100 volte su SPEQ.MI nell'aprile 2025, da verificare rispetto a dati del provider ed eventi societari. Le metriche attuali non sono da considerare definitive.</div>
 <ul>
-<li>33 ETF scaricati e analizzati; 5 non valutabili per ticker non risolto, assenza di dati o storico insufficiente.</li>
-<li>Ora attivo un report automatico dei salti giornalieri pari o superiori al 50%: vengono segnalati, non corretti automaticamente.</li>
+<li>Nel primo run: 33 serie scaricate; SPEQ.MI in revisione per prezzo anomalo; NDIA.MI con storico discontinuo; altri strumenti non risolti o con copertura insufficiente.</li>
+<li>Il controllo ora distingue salti >=50% tra date ravvicinate da lacune storiche superiori a 7 giorni; entrambi bloccano temporaneamente l'ETF dalle metriche.</li>
 <li>Il punteggio direzionale della baseline zero è ora N/A; sono aggiunti balanced accuracy, copertura direzionale e skill rispetto alla baseline zero.<br>Le previsioni giornaliere hanno target sovrapposti: servono campioni non sovrapposti o inferenza HAC/Newey-West.</li>
 <li>Holdout finale congelato, test anti-leakage estesi e correzione per multiple testing ancora da completare.</li>
 </ul>
@@ -104,7 +89,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <section>
 <h2>Documentazione e risultati</h2>
 <div class="links">
-<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/actions/runs/49329128072"><strong>Run baseline 10/20 · GitHub Actions</strong><span>Workflow completo e archivio risultati</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/actions"><strong>Run baseline 10/20 · GitHub Actions</strong><span>Workflow completo e archivio risultati</span></a>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/VALIDATION_PROTOCOL.md"><strong>Protocollo di validazione</strong><span>Regole metodologiche e criteri di promozione</span></a>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/BASELINE_ENGINE.md"><strong>Motore baseline</strong><span>Modelli, metriche, esecuzione e limiti</span></a>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/UNIVERSE.md"><strong>Universo ETF</strong><span>Perimetro e classificazione degli strumenti</span></a>
@@ -112,7 +97,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT"><strong>Codice sorgente</strong><span>Repository pubblico PREDICTORCHATGPT</span></a>
 </div>
 </section>
-<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 14 dicembre 2026. Risultati quantitativi iniziali da considerare provvisori; attendere il nuovo run.</footer>
+<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 14 dicembre 2026. Risultati quantitativi iniziali sospesi fino al completamento del backtest con gate qualità.</footer>
 </div>
 </body>
 </html>
