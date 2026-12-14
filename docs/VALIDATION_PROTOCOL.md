@@ -31,7 +31,11 @@ I due orizzonti devono essere valutati separatamente. Non estrapolare risultati 
 6. Conservare un holdout finale intatto; non usarlo per scegliere modelli.
 7. Gestire la sovrapposizione dei target a 10/20 sedute: usare errori standard robusti o campionamento non sovrapposto per l'inferenza, e documentare eventuali embargo tra training e validation/test.
 
-## 5. Benchmark obbligatori
+## 5. Gate di qualità dei dati
+
+Prima del calcolo delle previsioni, controllare la distanza in giorni di calendario tra prezzi consecutivi. Variazioni assolute >=50% con distanza <=7 giorni sono salti anomali; intervalli >7 giorni sono lacune storiche e non rendimenti giornalieri. Gli ETF con uno dei due casi restano in quarantena fino a verifica della fonte, del ticker e di eventuali corporate action. Non correggere o eliminare automaticamente i prezzi: conservare il dato originale e documentare l'esito della revisione. Lo storico con meno di 253 prezzi validi non entra nel test baseline.
+
+## 6. Benchmark obbligatori
 - Previsione rendimento zero.
 - Media storica calcolata solo sui dati passati.
 - Drift/momentum semplice, con lookback dichiarato.
@@ -39,7 +43,7 @@ I due orizzonti devono essere valutati separatamente. Non estrapolare risultati 
 
 Un modello complesso deve battere i benchmark pertinenti fuori campione, non soltanto un altro modello complesso.
 
-## 6. Metriche
+## 7. Metriche
 Riportare sempre numerosità, copertura e intervalli temporali, separatamente per 10 e 20 sedute:
 - MAE e RMSE del rendimento previsto;
 - errore rispetto ai benchmark;
@@ -50,7 +54,7 @@ Riportare sempre numerosità, copertura e intervalli temporali, separatamente pe
 
 Non aggregare rendimenti di ETF diversi senza esplicitare metodo e pesi. Non usare solo la percentuale di previsioni corrette.
 
-## 7. Anti-leakage
+## 8. Anti-leakage
 - Feature laggate e allineate alla data di previsione.
 - Indicatori calcolati senza centrare finestre o usare dati futuri.
 - Normalizzazione stimata solo sul training.
@@ -58,13 +62,13 @@ Non aggregare rendimenti di ETF diversi senza esplicitare metodo e pesi. Non usa
 - Nessun riempimento retroattivo con informazioni non disponibili allora.
 - Test automatici sui confini temporali e sulle date di maturazione.
 
-## 8. Multiple testing e selezione
+## 9. Multiple testing e selezione
 Registrare tutti i modelli, gli orizzonti, gli ETF e le varianti provate. Evidenziare il rischio di data snooping; usare una procedura di correzione per confronti multipli quando il numero di test lo richiede. Una scelta fatta dopo aver visto i risultati è esplorativa, non confermativa.
 
-## 9. Registro delle previsioni
+## 10. Registro delle previsioni
 Ogni previsione deve essere salvata prima del risultato con timestamp, ticker/ISIN, modello e versione, orizzonte (10 o 20), previsione, intervallo (se disponibile), feature cutoff e hash/configurazione. Non sovrascrivere previsioni storiche.
 
-## 10. Criteri di promozione
+## 11. Criteri di promozione
 Un modello può essere candidato alla fase successiva solo se:
 - supera i controlli anti-leakage;
 - ha copertura e campione adeguati;
