@@ -44,7 +44,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <div class="eyebrow">Independent research laboratory</div>
 <h1>PREDICTORCHATGPT</h1>
 <p class="lead">Laboratorio indipendente per la ricerca e la validazione di modelli predittivi sugli ETF. Obiettivo: stimare i rendimenti a 10 e 20 sedute future, con confronti fuori campione e controlli anti-leakage.</p>
-<div class="meta"><span class="pill status">Baseline workflow: SUCCESS</span><span class="pill">Ultimo run verificato: 14 dicembre 2026</span><span class="pill">Orizzonti: 10 / 20 sedute</span><span class="pill">Universo: 38 ETF</span></div>
+<div class="meta"><span class="pill status">Baseline precedente: SUCCESS</span><span class="pill">Nuovo audit in esecuzione</span><span class="pill">Ultimo run verificato: 14 dicembre 2026</span><span class="pill">Orizzonti: 10 / 20 sedute</span><span class="pill">Universo: 38 ETF</span></div>
 </header>
 
 <section>
@@ -54,7 +54,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <div class="card"><div class="kpi">6</div><div class="small">Modelli baseline confrontati</div></div>
 <div class="card"><div class="kpi">894.636</div><div class="small">Righe di previsioni generate e valutate nel report</div></div>
 </div>
-<p class="small">Il workflow GitHub Actions ha completato con successo test, audit dati, walk-forward e caricamento dell'archivio. Il successo tecnico non equivale a validazione predittiva.</p>
+<p class="small">Il primo workflow ha completato con successo test, audit dati e walk-forward. Un aggiornamento metodologico è ora in esecuzione: il successo tecnico non equivale a validazione predittiva.</p>
 </section>
 
 <section>
@@ -83,8 +83,8 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <div class="note"><strong>Attenzione:</strong> sono emerse anomalie di prezzo, tra cui un salto di circa 100 volte su SPEQ.MI nell'aprile 2025, da verificare rispetto a dati del provider ed eventi societari. Le metriche attuali non sono da considerare definitive.</div>
 <ul>
 <li>33 ETF scaricati e analizzati; 5 non valutabili per ticker non risolto, assenza di dati o storico insufficiente.</li>
-<li>Da aggiungere controlli automatici su split, salti di prezzo, quotazioni mancanti e outlier.</li>
-<li>Le previsioni giornaliere hanno target sovrapposti: servono campioni non sovrapposti o inferenza HAC/Newey-West.</li>
+<li>Ora attivo un report automatico dei salti giornalieri pari o superiori al 50%: vengono segnalati, non corretti automaticamente.</li>
+<li>Il punteggio direzionale della baseline zero è ora N/A; sono aggiunti balanced accuracy, copertura direzionale e skill rispetto alla baseline zero.<br>Le previsioni giornaliere hanno target sovrapposti: servono campioni non sovrapposti o inferenza HAC/Newey-West.</li>
 <li>Holdout finale congelato, test anti-leakage estesi e correzione per multiple testing ancora da completare.</li>
 </ul>
 </section>
@@ -92,7 +92,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <section>
 <h2>Prossime attività</h2>
 <div class="grid">
-<div class="card"><h3>1 · Dati</h3><p class="small">Audit prezzi, ticker, venue, split e outlier; report di copertura e motivi di esclusione.</p></div>
+<div class="card"><h3>1 · Dati</h3><p class="small">Report automatico outlier attivo; prossima verifica: ticker, venue, split e anomalie storiche.</p></div>
 <div class="card"><h3>2 · Validazione</h3><p class="small">Test causali più forti, campioni non sovrapposti, HAC e confronto esplicito con benchmark.</p></div>
 <div class="card"><h3>3 · Indicatori</h3><p class="small">Valutazione separata di KAMAL5, KAMA Cloud e Heikin Ashi.</p></div>
 <div class="card"><h3>4 · Modelli AI</h3><p class="small">Chronos-3, TimesFM 2.5 e KiT solo dopo una baseline affidabile.</p></div>
@@ -112,7 +112,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT"><strong>Codice sorgente</strong><span>Repository pubblico PREDICTORCHATGPT</span></a>
 </div>
 </section>
-<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 14 dicembre 2026.</footer>
+<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 14 dicembre 2026. Risultati quantitativi iniziali da considerare provvisori; attendere il nuovo run.</footer>
 </div>
 </body>
 </html>
