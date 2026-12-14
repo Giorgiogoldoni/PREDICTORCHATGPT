@@ -57,3 +57,31 @@ def test_bad_prices_are_excluded_before_log_returns():
     s.iloc[300] = -1
     fc = forecast_frame(s)
     assert (fc.close > 0).all()
+
+
+from predictorchatgpt.engine import audit_price_series
+
+
+def test_audit_distinguishes_daily_price_jump_from_history_gap():
+    idx = pd.to_datetime(["2025-04-24", "2025-04-25", "2025-04-28"])
+    s = pd.Series([49.32, 4928.50, 49.40], index=idx)
+    flags = audit_price_series(s)
+    assert len(flags) == 2
+    assert all(x["flag"] == "absolute_daily_return_ge_50pct" for x in flags)
+    assert all(x["gap_days"] <= 7 for x in flags)
+
+
+def test_audit_does_not_call_multi_year_gap_a_daily_return():
+    idx = pd.to_datetime(["2019-06-21", "2026-05-25"])
+    s = pd.Series([50.45, 7.487], index=idx)
+    flags = audit_price_series(s)
+    assert len(flags) == 1
+    assert flags[0]["flag"] == "calendar_gap_gt_7_days"
+    assert np.isnan(flags[0]["daily_return"])
+    assert flags[0]["gap_days"] > 7
+
+
+def test_audit_accepts_normal_weekend_and_small_moves():
+    idx = pd.to_datetime(["2026-06-05", "2026-06-08", "2026-06-09"])
+    s = pd.Series([100.0, 100.5, 101.0], index=idx)
+    assert audit_price_series(s) == []
