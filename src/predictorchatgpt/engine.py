@@ -49,7 +49,7 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
                 upper, lower = s.iloc[i-20:i].max(), s.iloc[i-20:i].min()
                 position = (price - lower) / (upper - lower) if upper > lower else 0.5
                 sigma = float(vol20.iloc[i]) if pd.notna(vol20.iloc[i]) else 0.0
-                row[f"donchian20_{h}d"] = float((position - 0.5) * 2 * sigma * h)
+                row[f"donchian20_{h}d"] = float((position - 0.5) * 2 * sigma * np.sqrt(h))
             else:
                 row[f"donchian20_{h}d"] = np.nan
         out.append(row)
