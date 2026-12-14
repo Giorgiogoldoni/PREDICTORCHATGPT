@@ -61,3 +61,8 @@ Le licenze dei repository e dei pesi esterni devono essere controllate separatam
 
 ---
 Aggiornamento: 2026-12-14.
+
+
+## Motore di previsione 10/20 sedute
+
+Il primo motore walk-forward confronta baseline rendimento zero, media storica, momentum 20/60, pendenza KAMA e Donchian 20. Le previsioni sono valutate solo quando i target a 10 o 20 sedute sono maturati. L'audit dati e i report sono descritti in [docs/BASELINE_ENGINE.md](docs/BASELINE_ENGINE.md). Il workflow GitHub Actions produce un artifact con copertura, previsioni e metriche; non genera segnali operativi.
