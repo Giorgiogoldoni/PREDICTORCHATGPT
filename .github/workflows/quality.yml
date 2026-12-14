@@ -3,12 +3,23 @@ name: Repository quality
 on:
   push:
     branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/quality.yml"
   workflow_dispatch:
   schedule:
     - cron: "30 8 * * 1"
 
 permissions:
   contents: read
+
+concurrency:
+  group: repository-quality-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
