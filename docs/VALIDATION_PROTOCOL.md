@@ -1,21 +1,26 @@
 # Protocollo di validazione
 
 ## 1. Domanda di ricerca
-Un modello produce previsioni utili su ETF azionari, per categoria e orizzonte, rispetto a benchmark semplici e fuori campione?
+Un modello produce previsioni utili sui rendimenti degli ETF a **10 e 20 sedute future**, per singolo ETF e categoria, rispetto a benchmark semplici e fuori campione?
 
 ## 2. Unità di analisi
 L'unità primaria è la coppia **ETF × data di previsione × orizzonte**. I risultati dei singoli ETF non vanno confusi con quelli di panieri o portafogli.
 
 Categorie da mantenere separate:
-- geografici: USA, Europa, Cina, India, Giappone, emergenti e altri paesi/aree;
+- factor;
+- geografici: USA, Europa, Cina, India, Giappone, emergenti e altre aree;
 - globali;
 - settoriali;
 - tematici.
 
 Deduplicare le share class quando possibile usando ISIN; documentare valuta, mercato, ticker e fonte. Non selezionare ETF in base alla performance del predictor.
 
-## 3. Orizzonti
-5, 10, 20 e 60 sedute di mercato. Un target è valutabile soltanto quando la data finale è effettivamente trascorsa e i dati sono disponibili.
+## 3. Orizzonti di previsione
+Il perimetro primario comprende esclusivamente:
+- **10 sedute**: previsione del rendimento dal prezzo di chiusura alla data di previsione alla chiusura della decima seduta successiva;
+- **20 sedute**: previsione del rendimento dal prezzo di chiusura alla data di previsione alla chiusura della ventesima seduta successiva.
+
+I due orizzonti devono essere valutati separatamente. Non estrapolare risultati da 10 a 20 sedute o viceversa. Una previsione entra nelle metriche solo quando il relativo target è maturato e i dati finali sono disponibili. Gli orizzonti 5 e 60 sedute sono fuori perimetro e non devono essere inclusi nei report primari.
 
 ## 4. Disegno temporale
 1. Definire e salvare l'universo prima di esaminare i risultati.
@@ -24,7 +29,7 @@ Deduplicare le share class quando possibile usando ISIN; documentare valuta, mer
 4. A ogni data, usare soltanto osservazioni disponibili a quella data.
 5. Congelare feature, iperparametri e regole prima del test finale.
 6. Conservare un holdout finale intatto; non usarlo per scegliere modelli.
-7. Applicare embargo almeno pari all'orizzonte del target tra finestre sovrapposte quando necessario.
+7. Gestire la sovrapposizione dei target a 10/20 sedute: usare errori standard robusti o campionamento non sovrapposto per l'inferenza, e documentare eventuali embargo tra training e validation/test.
 
 ## 5. Benchmark obbligatori
 - Previsione rendimento zero.
@@ -35,13 +40,13 @@ Deduplicare le share class quando possibile usando ISIN; documentare valuta, mer
 Un modello complesso deve battere i benchmark pertinenti fuori campione, non soltanto un altro modello complesso.
 
 ## 6. Metriche
-Riportare sempre numerosità, copertura e intervalli temporali:
+Riportare sempre numerosità, copertura e intervalli temporali, separatamente per 10 e 20 sedute:
 - MAE e RMSE del rendimento previsto;
 - errore rispetto ai benchmark;
 - accuratezza direzionale e balanced accuracy;
 - correlazione tra previsione e rendimento realizzato;
 - calibrazione e copertura degli intervalli, per modelli probabilistici;
-- risultati per ETF, categoria, orizzonte e regime.
+- risultati per ETF, categoria e regime.
 
 Non aggregare rendimenti di ETF diversi senza esplicitare metodo e pesi. Non usare solo la percentuale di previsioni corrette.
 
@@ -57,7 +62,7 @@ Non aggregare rendimenti di ETF diversi senza esplicitare metodo e pesi. Non usa
 Registrare tutti i modelli, gli orizzonti, gli ETF e le varianti provate. Evidenziare il rischio di data snooping; usare una procedura di correzione per confronti multipli quando il numero di test lo richiede. Una scelta fatta dopo aver visto i risultati è esplorativa, non confermativa.
 
 ## 9. Registro delle previsioni
-Ogni previsione deve essere salvata prima del risultato con timestamp, ticker/ISIN, modello e versione, orizzonte, previsione, intervallo (se disponibile), feature cutoff e hash/configurazione. Non sovrascrivere previsioni storiche.
+Ogni previsione deve essere salvata prima del risultato con timestamp, ticker/ISIN, modello e versione, orizzonte (10 o 20), previsione, intervallo (se disponibile), feature cutoff e hash/configurazione. Non sovrascrivere previsioni storiche.
 
 ## 10. Criteri di promozione
 Un modello può essere candidato alla fase successiva solo se:
@@ -67,4 +72,4 @@ Un modello può essere candidato alla fase successiva solo se:
 - il miglioramento è stabile tra periodi e categorie, oppure il perimetro ristretto è dichiarato ex ante;
 - il risultato è replicabile con configurazione congelata.
 
-Nessuna promozione automatica a BUY/SELL. Anche un modello promosso resta uno strumento di supporto, non una garanzia di rendimento.
+La promozione va valutata separatamente per 10 e 20 sedute. Nessuna promozione automatica a BUY/SELL. Anche un modello promosso resta uno strumento di supporto, non una garanzia di rendimento.
