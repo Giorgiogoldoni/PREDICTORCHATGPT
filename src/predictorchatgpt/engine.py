@@ -117,3 +117,41 @@ def evaluate_forecasts(close: pd.Series, forecasts: pd.DataFrame, ticker: str):
             "correlation": float(group.prediction.corr(group.actual)) if len(group) > 1 else np.nan,
         })
     return detail, pd.DataFrame(records, columns=cols)
+
+
+def audit_price_series(
+    close: pd.Series,
+    return_threshold: float = 0.50,
+    max_gap_days: int = 7,
+) -> list[dict]:
+    """Flag suspicious price jumps separately from multi-day history gaps."""
+    s = close.dropna().astype(float).sort_index()
+    s = s[np.isfinite(s) & (s > 0)]
+    if s.index.has_duplicates:
+        s = s[~s.index.duplicated(keep="last")]
+    if len(s) < 2:
+        return []
+    dates = pd.Series(pd.to_datetime(s.index), index=s.index)
+    gaps = dates.diff().dt.days
+    returns = s.pct_change(fill_method=None)
+    flags = []
+    for i in range(1, len(s)):
+        date = s.index[i]
+        gap_days = int(gaps.iloc[i])
+        if gap_days > max_gap_days:
+            flags.append({
+                "date": str(pd.Timestamp(date).date()),
+                "daily_return": np.nan,
+                "gap_days": gap_days,
+                "flag": "calendar_gap_gt_7_days",
+                "action": "REVIEW_MISSING_HISTORY; NOT_A_DAILY_RETURN",
+            })
+        elif pd.notna(returns.iloc[i]) and abs(float(returns.iloc[i])) >= return_threshold:
+            flags.append({
+                "date": str(pd.Timestamp(date).date()),
+                "daily_return": float(returns.iloc[i]),
+                "gap_days": gap_days,
+                "flag": "absolute_daily_return_ge_50pct",
+                "action": "REVIEW_PROVIDER_OR_CORPORATE_ACTION; NOT_AUTO_CORRECTED",
+            })
+    return flags
