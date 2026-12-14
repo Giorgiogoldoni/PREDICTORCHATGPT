@@ -24,6 +24,8 @@ def yahoo_symbol(row):
         return ticker + ".MI"
     if "xetra" in venue:
         return ticker + ".DE"
+    if "euronext paris" in venue:
+        return ticker + ".PA"
     return None
 
 
