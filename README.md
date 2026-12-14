@@ -16,8 +16,8 @@ Valutare modelli predittivi a **10 e 20 sedute future**, separatamente per ETF e
 ## Universo ETF
 Il nucleo comprende 22 ETF FactorChatGPT e 16 strumenti supplementari. Ticker, venue e copertura del supplemento restano da verificare. Dettagli: [docs/UNIVERSE.md](docs/UNIVERSE.md).
 
-## Motore baseline
-Confronta rendimento zero, media storica, momentum 20/60, pendenza KAMA e Donchian 20. Produce MAE, RMSE, skill rispetto alla baseline zero, accuratezza direzionale, balanced accuracy, copertura direzionale e correlazione. La baseline zero non riceve un punteggio direzionale artificiale: tali metriche sono N/A. I salti giornalieri >=50% vengono segnalati in un file dedicato, senza correzioni automatiche.
+## Motore baseline e controllo qualità
+Confronta rendimento zero, media storica, momentum 20/60, pendenza KAMA e Donchian 20. Produce MAE, RMSE, skill rispetto alla baseline zero, metriche direzionali e copertura. Prima del backtest, distingue salti giornalieri >=50% da lacune storiche superiori a 7 giorni. ETF con anomalie non risolte sono esclusi dalle metriche, senza correzioni automatiche.
 
 Documentazione: [docs/BASELINE_ENGINE.md](docs/BASELINE_ENGINE.md).
 
@@ -25,7 +25,7 @@ Documentazione: [docs/BASELINE_ENGINE.md](docs/BASELINE_ENGINE.md).
 KAMAL5, KAMA Cloud, Heikin Ashi, Chronos-3, TimesFM 2.5 e KiT saranno valutati solo dopo la stabilizzazione dei dati e del protocollo. Ensemble ammesso soltanto se migliora fuori campione.
 
 ## Stato
-Primo workflow tecnico completato. I risultati sono esplorativi e **nessun modello è validato**. Il laboratorio non genera BUY/SELL.
+Il controllo qualità ha individuato anomalie su SPEQ.MI e una lacuna storica su NDIA.MI. I risultati numerici del primo artifact sono pertanto provvisori. **Nessun modello è validato** e il laboratorio non genera BUY/SELL.
 
 ## Struttura
 - `data/`: universo e prezzi;
