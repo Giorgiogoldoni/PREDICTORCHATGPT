@@ -1,6 +1,6 @@
 # Registro modelli
 
-Questo registro distingue disponibilità tecnica, test esplorativo e validazione. Tutti i modelli devono essere valutati separatamente a **10 e 20 sedute**. Nessun modello è validato: tutti restano **non validati**.
+Questo registro distingue disponibilità tecnica, test esplorativo e validazione. Tutti i modelli devono essere valutati separatamente a **10 e 20 sedute**. Stato complessivo del registro: **non validato**. Nessun modello è promosso; tutti restano non validati.
 
 | Modello | Uso previsto | Note operative | Stato |
 |---|---|---|---|
