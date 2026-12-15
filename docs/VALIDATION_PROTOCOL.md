@@ -33,7 +33,7 @@ I due orizzonti devono essere valutati separatamente. Non estrapolare risultati 
 
 ## 5. Gate di qualità dei dati
 
-Prima del calcolo delle previsioni, controllare la distanza in giorni di calendario tra prezzi consecutivi. Variazioni assolute >=50% con distanza <=7 giorni sono salti anomali; intervalli >7 giorni sono lacune storiche e non rendimenti giornalieri. Gli ETF con uno dei due casi restano in quarantena fino a verifica della fonte, del ticker e di eventuali corporate action. Non correggere o eliminare automaticamente i prezzi: conservare il dato originale e documentare l'esito della revisione. Lo storico con meno di 253 prezzi validi non entra nel test baseline.
+Prima del calcolo delle previsioni, controllare la distanza in giorni di calendario tra prezzi consecutivi. Variazioni assolute >=50% con distanza <=7 giorni sono salti anomali e bloccano la serie fino a verifica. Intervalli >7 giorni sono lacune di calendario, non rendimenti giornalieri: vengono registrati come warning e non escludono automaticamente la serie, perché i target sono contati sulle osservazioni/chiusure effettivamente disponibili. Una singola lacuna >90 giorni blocca invece la serie per revisione (possibile storico mancante, sospensione o problema di mapping). Lo storico con meno di 253 prezzi validi non entra nel test baseline anche se non presenta altri flag. Non correggere o eliminare automaticamente i prezzi: conservare il dato originale e documentare l'esito della revisione.
 
 ## 6. Benchmark obbligatori
 - Previsione rendimento zero.
