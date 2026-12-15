@@ -59,7 +59,7 @@ def test_bad_prices_are_excluded_before_log_returns():
     assert (fc.close > 0).all()
 
 
-from predictorchatgpt.engine import audit_price_series
+from predictorchatgpt.engine import audit_price_series, classify_data_quality
 
 
 def test_audit_distinguishes_daily_price_jump_from_history_gap():
@@ -97,3 +97,23 @@ def test_exchange_mapping_for_euronext_paris():
 def test_exchange_mapping_for_borsa_italiana_quality_etfs():
     for ticker in ("IWQU", "IEQU"):
         assert resolve_yahoo_symbol(ticker, "Borsa Italiana") == ticker + ".MI"
+
+
+def test_quality_gate_warns_on_ordinary_gaps_without_excluding_series():
+    flags = [{"flag": "calendar_gap_gt_7_days", "gap_days": 25}]
+    assert classify_data_quality(flags, 1200) == ("downloaded_with_gaps", "warning_gaps", True)
+
+
+def test_quality_gate_blocks_severe_gaps():
+    flags = [{"flag": "calendar_gap_gt_7_days", "gap_days": 133}]
+    assert classify_data_quality(flags, 1200) == ("data_quality_review", "blocked_severe_gap", False)
+
+
+def test_quality_gate_blocks_large_price_jumps():
+    flags = [{"flag": "absolute_daily_return_ge_50pct", "gap_days": 1}]
+    assert classify_data_quality(flags, 1200) == ("data_quality_review", "blocked_price_anomaly", False)
+
+
+def test_quality_gate_keeps_short_history_out_even_with_ordinary_gaps():
+    flags = [{"flag": "calendar_gap_gt_7_days", "gap_days": 14}]
+    assert classify_data_quality(flags, 147) == ("insufficient_history", "insufficient_history", False)
