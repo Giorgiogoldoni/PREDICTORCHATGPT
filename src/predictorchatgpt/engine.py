@@ -157,6 +157,22 @@ def audit_price_series(
     return flags
 
 
+def classify_data_quality(flags: list[dict], bars: int, min_history: int = 253, severe_gap_days: int = 90) -> tuple[str, str, bool]:
+    """Separate price anomalies, ordinary gaps, severe gaps and short histories."""
+    jumps = [f for f in flags if f.get("flag") == "absolute_daily_return_ge_50pct"]
+    gaps = [f for f in flags if f.get("flag") == "calendar_gap_gt_7_days"]
+    max_gap = max((int(f.get("gap_days", 0)) for f in gaps), default=0)
+    if jumps:
+        return "data_quality_review", "blocked_price_anomaly", False
+    if max_gap > severe_gap_days:
+        return "data_quality_review", "blocked_severe_gap", False
+    if bars < min_history:
+        return "insufficient_history", "insufficient_history", False
+    if gaps:
+        return "downloaded_with_gaps", "warning_gaps", True
+    return "downloaded", "pass", True
+
+
 def resolve_yahoo_symbol(ticker: str, venue: str) -> str | None:
     """Map a registry ticker and exchange to its Yahoo Finance suffix."""
     ticker = str(ticker or "").strip()
