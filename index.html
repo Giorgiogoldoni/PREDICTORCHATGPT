@@ -44,21 +44,21 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <div class="eyebrow">Independent research laboratory</div>
 <h1>PREDICTORCHATGPT</h1>
 <p class="lead">Laboratorio indipendente per la ricerca e la validazione di modelli predittivi sugli ETF. Obiettivo: stimare i rendimenti a 10 e 20 sedute future, con confronti fuori campione e controlli anti-leakage.</p>
-<div class="meta"><span class="pill status">Baseline precedente: SUCCESS</span><span class="pill">Nuovo audit in esecuzione</span><span class="pill">Ultimo run verificato: 14 dicembre 2026</span><span class="pill">Orizzonti: 10 / 20 sedute</span><span class="pill">Universo: 38 ETF</span></div>
+<div class="meta"><span class="pill status">Run tecnico: SUCCESS</span><span class="pill">Gate qualità in revisione</span><span class="pill">Ultimo run dati: 14 dicembre 2026</span><span class="pill">Orizzonti: 10 / 20 sedute</span><span class="pill">Universo: 38 ETF</span></div>
 </header>
 
 <section>
 <h2>Stato del laboratorio</h2>
 <div class="grid">
-<div class="card"><div class="kpi warn">Da verificare</div><div class="small">ETF valutabili dopo il nuovo gate qualità</div></div>
+<div class="card"><div class="kpi">38</div><div class="small">ETF scaricati nel run 49357410949</div></div>
 <div class="card"><div class="kpi">6</div><div class="small">Baseline statistiche e tecniche nel test iniziale</div></div>
-<div class="card"><div class="kpi warn">Provvisorie</div><div class="small">Metriche del primo artifact da ricalcolare dopo il controllo qualità</div></div>
+<div class="card"><div class="kpi warn">Non validate</div><div class="small">Metriche esplorative, da ricalcolare con gate graduato</div></div>
 </div>
-<p class="small">Il primo workflow ha completato con successo test, audit dati e walk-forward. Un aggiornamento metodologico è ora in esecuzione: il successo tecnico non equivale a validazione predittiva.</p>
+<p class="small">Il run 49357410949 ha completato test, audit e walk-forward. L’analisi dell’artifact ha mostrato che i gap ordinari >7 giorni non devono escludere automaticamente un ETF: il gate viene graduato e il report sarà ricalcolato. Il successo tecnico non equivale a validazione predittiva.</p>
 </section>
 
 <section>
-<h2>Risultati baseline: sospesi in attesa di ricalcolo</h2>
+<h2>Risultati baseline: ricalcolo metodologico in corso</h2>
 <p>Non mostriamo più i valori aggregati del primo run: un prezzo anomalo su SPEQ.MI ha contaminato le metriche e il precedente audit non distingueva correttamente le lacune pluriennali dai rendimenti giornalieri. I risultati saranno ripubblicati dopo il nuovo backtest con il gate qualità attivo.</p>
 <div class="note"><strong>Decisione metodologica:</strong> SPEQ.MI è escluso temporaneamente per un salto di prezzo di circa 100 volte seguito da un ritorno al livello precedente. NDIA.MI viene classificato come storico insufficiente con una lacuna pluriennale, non come perdita giornaliera. Nessun modello viene promosso sulla base dei vecchi numeri.</div>
 </section>
@@ -67,7 +67,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <h2>Qualità dei dati: verifica prioritaria</h2>
 <div class="note"><strong>Attenzione:</strong> sono emerse anomalie di prezzo, tra cui un salto di circa 100 volte su SPEQ.MI nell'aprile 2025, da verificare rispetto a dati del provider ed eventi societari. Le metriche attuali non sono da considerare definitive.</div>
 <ul>
-<li>Nel primo run: 33 serie scaricate; SPEQ.MI in revisione per prezzo anomalo; NDIA.MI con storico discontinuo; altri strumenti non risolti o con copertura insufficiente.</li>
+<li>Nel run più recente: 38 serie scaricate; 2 salti anomali su SPEQ.MI; NDIA.MI ha 147 barre e un gap pluriennale. IWQU.MI, IEQU.MI e MCEU.PA ora vengono scaricati correttamente.</li>
 <li>Il controllo ora distingue salti >=50% tra date ravvicinate da lacune storiche superiori a 7 giorni; entrambi bloccano temporaneamente l'ETF dalle metriche.</li>
 <li>Il punteggio direzionale della baseline zero è ora N/A; sono aggiunti balanced accuracy, copertura direzionale e skill rispetto alla baseline zero.<br>Le previsioni giornaliere hanno target sovrapposti: servono campioni non sovrapposti o inferenza HAC/Newey-West.</li>
 <li>Holdout finale congelato, test anti-leakage estesi e correzione per multiple testing ancora da completare.</li>
@@ -97,7 +97,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT"><strong>Codice sorgente</strong><span>Repository pubblico PREDICTORCHATGPT</span></a>
 </div>
 </section>
-<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 14 dicembre 2026. Risultati quantitativi iniziali sospesi fino al completamento del backtest con gate qualità.</footer>
+<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 15 dicembre 2026. Risultati quantitativi esplorativi; nessun modello validato.</footer>
 </div>
 </body>
 </html>
