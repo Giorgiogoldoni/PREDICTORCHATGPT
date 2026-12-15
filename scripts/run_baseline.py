@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from predictorchatgpt.engine import audit_price_series, evaluate_forecasts, forecast_frame, resolve_yahoo_symbol
+from predictorchatgpt.engine import audit_price_series, classify_data_quality, evaluate_forecasts, forecast_frame, resolve_yahoo_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY, DATA, REPORTS = ROOT / "data/universe_registry.csv", ROOT / "data/prices", ROOT / "reports"
@@ -45,15 +45,12 @@ def main():
                     flags = audit_price_series(close)
                     for flag in flags:
                         quality.append({"ticker": symbol, **flag})
-                    rec.update(status="downloaded", quality_status="review_required" if flags else "pass", quality_flags=len(flags), bars=len(close), first_date=str(close.index.min().date()), last_date=str(close.index.max().date()))
-                    # Save a normalized close-only series; keep the provider data unmodified.
+                    status, quality_status, eligible = classify_data_quality(flags, len(close))
+                    rec.update(status=status, quality_status=quality_status, quality_flags=len(flags), bars=len(close), first_date=str(close.index.min().date()), last_date=str(close.index.max().date()))
+                    # Preserve provider prices; ordinary calendar gaps remain visible as warnings.
                     close.rename("Close").to_frame().to_csv(DATA / f"{symbol.replace('.', '_')}.csv")
-                    # Do not train or score on an ETF with unresolved price jumps or long history gaps.
-                    if flags:
-                        rec["status"] = "data_quality_review"
-                    elif len(close) < 253:
-                        rec["status"] = "insufficient_history"
-                    else:
+                    # Price jumps and single gaps >90 days block the series; ordinary gaps do not.
+                    if eligible:
                         fc = forecast_frame(close)
                         detail, metric = evaluate_forecasts(close, fc, symbol)
                         if not detail.empty:
@@ -70,7 +67,7 @@ def main():
     pd.concat(details, ignore_index=True).reindex(columns=detail_cols).to_csv(REPORTS / "walkforward_predictions.csv", index=False) if details else pd.DataFrame(columns=detail_cols).to_csv(REPORTS / "walkforward_predictions.csv", index=False)
     pd.concat(metrics, ignore_index=True).reindex(columns=metric_cols).to_csv(REPORTS / "baseline_metrics_by_etf.csv", index=False) if metrics else pd.DataFrame(columns=metric_cols).to_csv(REPORTS / "baseline_metrics_by_etf.csv", index=False)
     pd.DataFrame(quality, columns=["ticker", "date", "daily_return", "gap_days", "flag", "action"]).to_csv(REPORTS / "price_quality_flags.csv", index=False)
-    print(f"ETF censiti: {len(registry)} | scaricati: {sum(x['status'] in ('downloaded', 'data_quality_review', 'insufficient_history') for x in coverage)} | in revisione qualità: {sum(x['status']=='data_quality_review' for x in coverage)} | storico insufficiente: {sum(x['status']=='insufficient_history' for x in coverage)} | flag qualità: {len(quality)}")
+    print(f"ETF censiti: {len(registry)} | scaricati: {sum(x['status'] in ('downloaded', 'downloaded_with_gaps', 'data_quality_review', 'insufficient_history') for x in coverage)} | gap warning: {sum(x['status']=='downloaded_with_gaps' for x in coverage)} | in revisione qualità: {sum(x['status']=='data_quality_review' for x in coverage)} | storico insufficiente: {sum(x['status']=='insufficient_history' for x in coverage)} | flag qualità: {len(quality)}")
 
 
 if __name__ == "__main__":
