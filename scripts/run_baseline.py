@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import time
 from pathlib import Path
 
@@ -9,9 +10,11 @@ import pandas as pd
 import yfinance as yf
 
 from predictorchatgpt.engine import audit_price_series, classify_data_quality, evaluate_forecasts, forecast_frame, resolve_yahoo_symbol
+from predictorchatgpt.ledger import append_forecast_ledger
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY, DATA, REPORTS = ROOT / "data/universe_registry.csv", ROOT / "data/prices", ROOT / "reports"
+LEDGER = ROOT / "archive/forecast_ledger.csv"
 
 
 def yahoo_symbol(row):
@@ -26,7 +29,7 @@ def main():
     registry = pd.read_csv(REGISTRY).fillna("")
     DATA.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
-    coverage, details, metrics, quality = [], [], [], []
+    coverage, details, metrics, quality, latest_snapshots = [], [], [], [], []
     for _, row in registry.iterrows():
         symbol = yahoo_symbol(row)
         rec = {"ticker_registry": row["ticker"], "yahoo_symbol": symbol or "", "isin": row["isin"], "category": row["category"], "status": "unresolved", "quality_status": "not_checked", "quality_flags": 0, "bars": 0, "first_date": "", "last_date": ""}
@@ -52,6 +55,17 @@ def main():
                     # Price jumps and single gaps >90 days block the series; ordinary gaps do not.
                     if eligible:
                         fc = forecast_frame(close)
+                        if not fc.empty:
+                            latest = fc.iloc[-1]
+                            origin = pd.Timestamp(latest["date"]).date().isoformat()
+                            for h in (10, 20):
+                                suffix = f"_{h}d"
+                                for column in [c for c in fc.columns if c.endswith(suffix)]:
+                                    latest_snapshots.append({
+                                        "ticker": symbol, "isin": row["isin"], "category": row["category"],
+                                        "origin_date": origin, "close": float(latest["close"]),
+                                        "horizon": h, "model": column[:-len(suffix)], "prediction": latest[column],
+                                    })
                         detail, metric = evaluate_forecasts(close, fc, symbol)
                         if not detail.empty:
                             details.append(detail.assign(category=row["category"], isin=row["isin"]))
@@ -67,6 +81,11 @@ def main():
     pd.concat(details, ignore_index=True).reindex(columns=detail_cols).to_csv(REPORTS / "walkforward_predictions.csv", index=False) if details else pd.DataFrame(columns=detail_cols).to_csv(REPORTS / "walkforward_predictions.csv", index=False)
     pd.concat(metrics, ignore_index=True).reindex(columns=metric_cols).to_csv(REPORTS / "baseline_metrics_by_etf.csv", index=False) if metrics else pd.DataFrame(columns=metric_cols).to_csv(REPORTS / "baseline_metrics_by_etf.csv", index=False)
     pd.DataFrame(quality, columns=["ticker", "date", "daily_return", "gap_days", "flag", "action"]).to_csv(REPORTS / "price_quality_flags.csv", index=False)
+    appended = append_forecast_ledger(
+        LEDGER, latest_snapshots, source_sha=os.getenv("GITHUB_SHA", "local"),
+        run_id=os.getenv("GITHUB_RUN_ID", "local"), captured_at_utc=pd.Timestamp.now(tz="UTC").isoformat(),
+    )
+    print(f"Previsioni prospettiche archiviate: {appended} | archivio: {LEDGER}")
     print(f"ETF censiti: {len(registry)} | scaricati: {sum(x['status'] in ('downloaded', 'downloaded_with_gaps', 'data_quality_review', 'insufficient_history') for x in coverage)} | gap warning: {sum(x['status']=='downloaded_with_gaps' for x in coverage)} | in revisione qualità: {sum(x['status']=='data_quality_review' for x in coverage)} | storico insufficiente: {sum(x['status']=='insufficient_history' for x in coverage)} | flag qualità: {len(quality)}")
 
 
