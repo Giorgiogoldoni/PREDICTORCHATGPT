@@ -6,7 +6,7 @@ import pandas as pd
 
 LEDGER_COLUMNS = [
     "ticker", "isin", "category", "origin_date", "close", "horizon",
-    "model", "prediction", "source_sha", "run_id", "captured_at_utc",
+    "model", "prediction", "model_version", "source_sha", "run_id", "captured_at_utc",
 ]
 LEDGER_KEY = ["ticker", "origin_date", "horizon", "model"]
 
@@ -16,6 +16,7 @@ def append_forecast_ledger(
     snapshots: list[dict],
     *,
     source_sha: str = "",
+    model_version: str = "",
     run_id: str = "",
     captured_at_utc: str | None = None,
 ) -> int:
@@ -34,7 +35,7 @@ def append_forecast_ledger(
         if prediction is None or pd.isna(prediction) or not np.isfinite(float(prediction)):
             continue
         row = {key: item.get(key) for key in ("ticker", "isin", "category", "origin_date", "close", "horizon", "model", "prediction")}
-        row.update(source_sha=source_sha, run_id=run_id, captured_at_utc=captured_at_utc or pd.Timestamp.now(tz="UTC").isoformat())
+        row.update(model_version=model_version, source_sha=source_sha, run_id=run_id, captured_at_utc=captured_at_utc or pd.Timestamp.now(tz="UTC").isoformat())
         rows.append(row)
     if not rows:
         if not target.exists():
