@@ -42,3 +42,12 @@ Risultati completi: [Audit baseline 17 dicembre 2026](BASELINE_AUDIT_2026-12-17.
 - Vincolo temporale: alla data di previsione i, il campione di training include soltanto origini j per cui j+h <= i. Le etichette future non ancora osservabili sono escluse.
 - Il modello viene valutato con gli stessi target e benchmark zero degli altri metodi; i risultati saranno disponibili nell'artifact del successivo run baseline.
 - Stato: **ESPERIMENTO NON VALIDATO**. Nessuna ottimizzazione degli iperparametri sul campione di test, nessun segnale operativo e nessuna promozione automatica. Servono confronto walk-forward, holdout cronologico intatto, inferenza HAC/bootstrap a blocchi e controllo multiple testing.
+
+
+### Esito Ridge run #46 — 17 dicembre 2026
+
+- Run #46 completato con successo: test, audit dati, walk-forward e artifact tutti verdi.
+- Ridge ML non supera il benchmark zero: skill MAE -7,80% a 10 sedute e -10,77% a 20; balanced accuracy 48,60%/49,19%.
+- Sullo stesso sottoinsieme di date, Ridge perde contro zero; MAE migliore in 0/33 ETF a 10 sedute e 2/33 a 20.
+- Anche dal 2025 Ridge resta peggiore del benchmark. Decisione: esperimento conservato ma **non promosso**.
+- Dettaglio: [Risultati Ridge walk-forward](RIDGE_WALKFORWARD_RESULTS_2026-12-17.md).
