@@ -8,7 +8,7 @@ LEDGER_COLUMNS = [
     "ticker", "isin", "category", "origin_date", "close", "horizon",
     "model", "prediction", "model_version", "source_sha", "run_id", "captured_at_utc",
 ]
-LEDGER_KEY = ["ticker", "origin_date", "horizon", "model"]
+LEDGER_KEY = ["ticker", "origin_date", "horizon", "model", "model_version"]
 
 
 def append_forecast_ledger(
