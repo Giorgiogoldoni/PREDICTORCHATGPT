@@ -58,7 +58,7 @@ Ho ricampionato tutte le possibili fasi di partenza, prendendo una previsione og
 | 20 | Media storica | 3,69% | +1,77% | 59,10% | 50,71% | -0,020 |
 | 20 | Momentum 60 | 4,31% | -14,70% | 52,55% | 48,48% | -0,123 |
 
-Il campionamento non sovrapposto non trasforma il vantaggio della media storica in una capacità direzionale convincente. È una diagnostica, non sostituisce errori standard HAC, bootstrap a blocchi o un holdout intatto.
+Le diverse fasi sono campioni non sovrapposti, ma la loro media riproduce quasi esattamente il risultato pooled perché, considerate insieme, ricoprono tutte le date. Non è quindi una correzione inferenziale della dipendenza seriale. La variabilità tra fasi della media storica è contenuta: balanced accuracy 50,18%-50,87% a 10 sedute e 50,24%-51,24% a 20; la correlazione resta negativa in tutte le fasi. Il controllo è soltanto una diagnostica di sensibilità alla fase di campionamento, non sostituisce HAC, bootstrap a blocchi o holdout intatto.
 
 ## Stabilità recente: previsioni con data dal 1 gennaio 2025
 
