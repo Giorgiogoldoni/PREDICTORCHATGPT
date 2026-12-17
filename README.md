@@ -24,7 +24,7 @@ Documentazione: [docs/BASELINE_ENGINE.md](docs/BASELINE_ENGINE.md).
 ## Stato
 Ultimo audit: **17 dicembre 2026**. I workflow baseline #48, quality #68 e Pages #51 sono completati con successo. Il Ridge walk-forward è stato testato ma respinto perché peggiore del benchmark zero. Il confronto paired del run #48 conferma che Ridge e Momentum 60 peggiorano l'errore rispetto allo zero; la historical mean non mostra un vantaggio statisticamente distinguibile. Nessun modello è validato e il laboratorio non genera BUY/SELL.
 
-Dettagli: [Audit baseline](docs/BASELINE_AUDIT_2026-12-17.md). [Diagnostica estesa](docs/BASELINE_DIAGNOSTICS_2026-12-17.md). [Risultati Ridge](docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md). [Inferenza paired HAC/bootstrap run #48](docs/PAIRED_INFERENCE_RUN48_2026-12-17.md). [Stato e prossimi gate](docs/PROJECT_STATUS.md).
+Il nuovo registro prospettico immutabile è in implementazione: il workflow archivia la prima previsione per ETF/data/orizzonte/modello, con fingerprint del motore e provenienza. Il periodo holdout non è dichiarato avviato finché un run non termina con successo e committa il registro. Protocollo: [holdout prospettico](docs/PROSPECTIVE_HOLDOUT_PROTOCOL.md).\n\nDettagli: [Audit baseline](docs/BASELINE_AUDIT_2026-12-17.md). [Diagnostica estesa](docs/BASELINE_DIAGNOSTICS_2026-12-17.md). [Risultati Ridge](docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md). [Inferenza paired HAC/bootstrap run #48](docs/PAIRED_INFERENCE_RUN48_2026-12-17.md). [Stato e prossimi gate](docs/PROJECT_STATUS.md).
 
 ## Modelli candidati successivi
 KAMAL5, KAMA Cloud, Heikin Ashi, PMA, NLMS, Chronos-3, TimesFM 2.5 e KiT saranno valutati solo dopo la stabilizzazione dei dati e del protocollo. Ensemble ammesso soltanto se migliora fuori campione.
