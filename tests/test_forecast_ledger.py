@@ -13,7 +13,7 @@ def test_forecast_ledger_appends_and_never_overwrites_first_forecast(tmp_path: P
         "horizon": 10, "model": "historical_mean", "prediction": 0.01,
     }]
     assert append_forecast_ledger(path, first, source_sha="abc", model_version="v1", run_id="1") == 1
-    revised = [{**first[0], "close": 101.0, "prediction": 0.20}]
+    revised = [{**first[0], "close": 101.0, "prediction": 0.20, "model_version": "v1"}]
     assert append_forecast_ledger(path, revised, source_sha="def", model_version="v2", run_id="2") == 0
     saved = pd.read_csv(path)
     assert len(saved) == 1
@@ -32,3 +32,17 @@ def test_forecast_ledger_records_distinct_origins_and_skips_nan(tmp_path: Path):
     saved = pd.read_csv(path)
     assert len(saved) == 2
     assert set(saved.origin_date) == {"2026-12-17", "2026-12-18"}
+
+
+
+def test_new_engine_fingerprint_is_a_distinct_forecast_version(tmp_path: Path):
+    path = tmp_path / "forecast_ledger.csv"
+    first = [{
+        "ticker": "TEST", "origin_date": "2026-12-17", "horizon": 10,
+        "model": "historical_mean", "prediction": 0.01,
+    }]
+    assert append_forecast_ledger(path, first, model_version="v1") == 1
+    assert append_forecast_ledger(path, first, model_version="v2") == 1
+    saved = pd.read_csv(path)
+    assert len(saved) == 2
+    assert set(saved.model_version) == {"v1", "v2"}
