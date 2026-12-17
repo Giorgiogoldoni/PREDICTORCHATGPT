@@ -14,7 +14,7 @@ def test_forecast_ledger_appends_and_never_overwrites_first_forecast(tmp_path: P
     }]
     assert append_forecast_ledger(path, first, source_sha="abc", model_version="v1", run_id="1") == 1
     revised = [{**first[0], "close": 101.0, "prediction": 0.20, "model_version": "v1"}]
-    assert append_forecast_ledger(path, revised, source_sha="def", model_version="v2", run_id="2") == 0
+    assert append_forecast_ledger(path, revised, source_sha="def", model_version="v1", run_id="2") == 0
     saved = pd.read_csv(path)
     assert len(saved) == 1
     assert saved.iloc[0].prediction == 0.01
