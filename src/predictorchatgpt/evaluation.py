@@ -70,8 +70,8 @@ def mature_forecasts(
         close = cache[ticker]
         if close is None:
             continue
-        dates = pd.DatetimeIndex(pd.to_datetime(close.index).date)
-        matches = np.flatnonzero(dates == origin.date())
+        dates = pd.DatetimeIndex(pd.to_datetime(close.index)).normalize()
+        matches = np.flatnonzero(dates == origin.normalize())
         if len(matches) != 1:
             continue
         loc = int(matches[0])
