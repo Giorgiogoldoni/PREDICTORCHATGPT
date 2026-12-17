@@ -50,7 +50,7 @@ Media semplice tra ETF con almeno 30 target maturati per modello e orizzonte (33
 1. **Nessun modello predittivo supera in modo convincente il benchmark zero.** La media storica riduce il MAE solo marginalmente: circa 0,04 punti percentuali, sia a 10 sia a 20 sedute.
 2. L'accuratezza direzionale della media storica (58–61%) è ingannevole se letta da sola: la balanced accuracy resta sotto il 50% e la correlazione previsione-rendimento è negativa. Il modello sfrutta soprattutto la prevalenza dei rendimenti positivi, non dimostra di distinguere bene i movimenti.
 3. Momentum 20/60, KAMA slope e Donchian 20 peggiorano il MAE rispetto alla previsione zero nell'aggregato.
-4. Un controllo diagnostico non sovrapposto, ripetuto su tutte le possibili fasi di campionamento a intervalli di 10/20 sedute, conferma lo stesso quadro: la media storica mantiene balanced accuracy circa 49–50% e correlazione negativa; le conclusioni non dipendono soltanto dalla sovrapposizione giornaliera dei target.
+4. Un ricampionamento su tutte le possibili fasi di partenza a intervalli di 10/20 sedute mostra balanced accuracy della media storica vicina al 50% e correlazione negativa in ogni fase. Attenzione: la media dei risultati delle fasi ricopre tutte le date e non costituisce una correzione inferenziale della dipendenza seriale. Per questo servono ancora HAC/bootstrap a blocchi e holdout intatto; dettagli e intervalli tra fasi in BASELINE_DIAGNOSTICS_2026-12-17.md.
 
 ## Decisioni
 
