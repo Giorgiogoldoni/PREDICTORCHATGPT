@@ -1,0 +1,1 @@
+ticker,isin,category,origin_date,target_date,horizon,model,prediction,actual,model_version,source_sha,run_id,price_origin_close,price_target_close,ledger_close,adjustment_ratio,evaluated_at_utc
