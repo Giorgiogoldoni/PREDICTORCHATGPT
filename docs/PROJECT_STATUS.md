@@ -32,3 +32,13 @@ Risultati completi: [Audit baseline 17 dicembre 2026](BASELINE_AUDIT_2026-12-17.
 - Momentum 20, Momentum 60, KAMA slope e Donchian 20 peggiorano il MAE aggregato; nessun modello tecnico è promosso.
 - La diagnostica non sovrapposta e quella recente confermano l'assenza di un vantaggio robusto.
 - XDEQ.MI ha 18 gap >7 giorni, incluso 133 giorni; prima dell'esclusione definitiva va verificata la quotazione alternativa XDEQ.DE. NDIA.MI ha un gap di 2.530 giorni. SPEQ.MI resta bloccato per i salti di prezzo; VHYA.MI ha 207 barre.
+
+
+## Nuovo modello sperimentale: Ridge walk-forward (17 dicembre 2026)
+
+- Aggiunto `ridge_ml_10d` e `ridge_ml_20d` come modello supervisionato sperimentale.
+- Input: rendimenti passati a 5/10/20/60 sedute, volatilità a 20/60 sedute, pendenza KAMA a 10/30 sedute e drawdown dai massimi a 20/60 sedute.
+- Metodo: regressione Ridge con standardizzazione stimata solo sul campione di addestramento; finestra mobile massima 756 osservazioni e minimo 252 etichette già maturate.
+- Vincolo temporale: alla data di previsione i, il campione di training include soltanto origini j per cui j+h <= i. Le etichette future non ancora osservabili sono escluse.
+- Il modello viene valutato con gli stessi target e benchmark zero degli altri metodi; i risultati saranno disponibili nell'artifact del successivo run baseline.
+- Stato: **ESPERIMENTO NON VALIDATO**. Nessuna ottimizzazione degli iperparametri sul campione di test, nessun segnale operativo e nessuna promozione automatica. Servono confronto walk-forward, holdout cronologico intatto, inferenza HAC/bootstrap a blocchi e controllo multiple testing.
