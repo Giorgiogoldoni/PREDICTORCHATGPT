@@ -40,3 +40,8 @@ KAMAL5, KAMA Cloud, Heikin Ashi, PMA, NLMS, Chronos-3, TimesFM 2.5 e KiT saranno
 
 ---
 Aggiornamento: 2026-12-17.
+
+
+## Valutazione prospettica automatica
+
+Il registro append-only conserva la prima previsione per ETF/data/orizzonte/modello/versione. A ogni run, il valutatore cerca i target maturati sulle serie Yahoo Finance con prezzi adjusted coerenti, richiede esattamente 10/20 barre future e scarta finestre con gap calendario superiori a 7 giorni o salti giornalieri almeno del 50%. Le valutazioni sono archiviate separatamente in `archive/forecast_evaluations.csv`; le metriche descrittive per ETF sono in `reports/prospective_oos_metrics.csv`. La maturazione automatica non equivale a validazione: restano necessari almeno 100 origini maturate per modello/orizzonte, inferenza panel/HAC e correzione multiple testing.
