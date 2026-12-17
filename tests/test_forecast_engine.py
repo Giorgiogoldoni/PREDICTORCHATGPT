@@ -117,3 +117,24 @@ def test_quality_gate_blocks_large_price_jumps():
 def test_quality_gate_keeps_short_history_out_even_with_ordinary_gaps():
     flags = [{"flag": "calendar_gap_gt_7_days", "gap_days": 14}]
     assert classify_data_quality(flags, 147) == ("insufficient_history", "insufficient_history", False)
+
+
+def test_ridge_forecasts_are_causal_to_the_forecast_origin():
+    s = prices(900)
+    base = forecast_frame(s)
+    changed = s.copy()
+    changed.iloc[-1] *= 3
+    altered = forecast_frame(changed)
+    cols = ["ridge_ml_10d", "ridge_ml_20d"]
+    pd.testing.assert_frame_equal(
+        base.loc[base.date < s.index[-1], ["date"] + cols].reset_index(drop=True),
+        altered.loc[altered.date < s.index[-1], ["date"] + cols].reset_index(drop=True),
+    )
+
+
+def test_ridge_model_is_reported_for_both_horizons():
+    result = forecast_frame(prices(900))
+    assert "ridge_ml_10d" in result.columns
+    assert "ridge_ml_20d" in result.columns
+    assert result["ridge_ml_10d"].notna().any()
+    assert result["ridge_ml_20d"].notna().any()
