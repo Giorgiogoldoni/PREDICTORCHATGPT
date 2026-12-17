@@ -22,9 +22,9 @@ Confronta rendimento zero, media storica, momentum 20/60, pendenza KAMA e Donchi
 Documentazione: [docs/BASELINE_ENGINE.md](docs/BASELINE_ENGINE.md).
 
 ## Stato
-Ultimo audit: **17 dicembre 2026**. Il workflow baseline #46 è completato; il nuovo Ridge walk-forward è stato testato ma respinto perché peggiore del benchmark zero. Nessun modello ha ancora dimostrato capacità predittiva affidabile a 10 o 20 sedute. La media storica migliora il MAE solo marginalmente ma non supera i controlli direzionali; le baseline tecniche testate peggiorano il MAE rispetto alla previsione zero. **Nessun modello è validato** e il laboratorio non genera BUY/SELL.
+Ultimo audit: **17 dicembre 2026**. I workflow baseline #48, quality #68 e Pages #51 sono completati con successo. Il Ridge walk-forward è stato testato ma respinto perché peggiore del benchmark zero. Il confronto paired del run #48 conferma che Ridge e Momentum 60 peggiorano l'errore rispetto allo zero; la historical mean non mostra un vantaggio statisticamente distinguibile. Nessun modello è validato e il laboratorio non genera BUY/SELL.
 
-Dettagli e metriche: [Audit baseline 17 dicembre 2026](docs/BASELINE_AUDIT_2026-12-17.md). [Diagnostica estesa per ETF, categoria e campioni non sovrapposti](docs/BASELINE_DIAGNOSTICS_2026-12-17.md). Risultati Ridge: [docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md](docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md). Stato e prossimi gate: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+Dettagli: [Audit baseline](docs/BASELINE_AUDIT_2026-12-17.md). [Diagnostica estesa](docs/BASELINE_DIAGNOSTICS_2026-12-17.md). [Risultati Ridge](docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md). [Inferenza paired HAC/bootstrap run #48](docs/PAIRED_INFERENCE_RUN48_2026-12-17.md). [Stato e prossimi gate](docs/PROJECT_STATUS.md).
 
 ## Modelli candidati successivi
 KAMAL5, KAMA Cloud, Heikin Ashi, PMA, NLMS, Chronos-3, TimesFM 2.5 e KiT saranno valutati solo dopo la stabilizzazione dei dati e del protocollo. Ensemble ammesso soltanto se migliora fuori campione.
