@@ -37,3 +37,8 @@ Aggiornato il 17 dicembre 2026.
 5. Previsioni probabilistiche e intervalli soltanto dopo aver misurato calibrazione e copertura contro benchmark semplici.
 
 Nessun modello sarà promosso sulla base di ottimizzazioni sul campione già esaminato.
+
+
+## Pipeline di valutazione prospettica
+
+Implementati `src/predictorchatgpt/evaluation.py` e i relativi test. Ogni esecuzione legge il registro immutabile e le serie adjusted correnti; un target viene registrato soltanto quando sono disponibili esattamente h barre successive (h=10/20), la data origine è presente univocamente e la finestra non presenta gap calendario >7 giorni o salti giornalieri >=50%. I risultati sono append-only in `archive/forecast_evaluations.csv`; le metriche MAE, RMSE, skill vs zero, balanced accuracy, copertura e correlazione vengono rigenerate in `reports/prospective_oos_metrics.csv`. Il fingerprint del motore fa parte della chiave del registro, quindi una nuova versione non sovrascrive quella precedente. Il rapporto resta descrittivo: non calcola ancora inferenza panel/HAC né correzione Holm. I prezzi adjusted del provider possono essere ricalibrati retroattivamente per corporate action; il rapporto conserva il rapporto tra prezzo adjusted corrente all'origine e close salvato nel ledger come diagnostica, senza usarlo per alterare la previsione.
