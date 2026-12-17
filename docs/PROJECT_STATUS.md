@@ -25,3 +25,10 @@ Aggiornato il 17 dicembre 2026.
 5. Solo dopo, valutazione separata di KAMAL5, KAMA Cloud, Heikin Ashi, PMA, NLMS e foundation model.
 
 Risultati completi: [Audit baseline 17 dicembre 2026](BASELINE_AUDIT_2026-12-17.md).
+
+- Run #39 del 17/12/2026 completato con successo; artifact aggiornato al 17/12 e analisi estesa pubblicata in `docs/BASELINE_DIAGNOSTICS_2026-12-17.md`.
+- Analisi su 945.984 righe: 34 ETF eleggibili, 79.002 target a 10 sedute e 78.662 a 20 sedute per modello.
+- La media storica batte il MAE zero solo marginalmente (+1,28% skill a 10 sedute; +1,77% a 20), ma balanced accuracy 50,48%/50,71% e correlazione -0,011/-0,020: non è un predictor direzionale.
+- Momentum 20, Momentum 60, KAMA slope e Donchian 20 peggiorano il MAE aggregato; nessun modello tecnico è promosso.
+- La diagnostica non sovrapposta e quella recente confermano l'assenza di un vantaggio robusto.
+- XDEQ.MI ha 18 gap >7 giorni, incluso 133 giorni; prima dell'esclusione definitiva va verificata la quotazione alternativa XDEQ.DE. NDIA.MI ha un gap di 2.530 giorni. SPEQ.MI resta bloccato per i salti di prezzo; VHYA.MI ha 207 barre.
