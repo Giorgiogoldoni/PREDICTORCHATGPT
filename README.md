@@ -21,11 +21,13 @@ Confronta rendimento zero, media storica, momentum 20/60, pendenza KAMA e Donchi
 
 Documentazione: [docs/BASELINE_ENGINE.md](docs/BASELINE_ENGINE.md).
 
-## Modelli candidati successivi
-KAMAL5, KAMA Cloud, Heikin Ashi, Chronos-3, TimesFM 2.5 e KiT saranno valutati solo dopo la stabilizzazione dei dati e del protocollo. Ensemble ammesso soltanto se migliora fuori campione.
-
 ## Stato
-Il controllo qualità ha individuato anomalie su SPEQ.MI e una lacuna storica su NDIA.MI. I risultati numerici del primo artifact sono pertanto provvisori. **Nessun modello è validato** e il laboratorio non genera BUY/SELL.
+Ultimo audit: **17 dicembre 2026**. Il workflow baseline #37 è completato; i risultati mostrano che nessun modello ha ancora dimostrato capacità predittiva affidabile a 10 o 20 sedute. La media storica migliora il MAE solo marginalmente ma non supera i controlli direzionali; le baseline tecniche testate peggiorano il MAE rispetto alla previsione zero. **Nessun modello è validato** e il laboratorio non genera BUY/SELL.
+
+Dettagli e metriche: [Audit baseline 17 dicembre 2026](docs/BASELINE_AUDIT_2026-12-17.md). Stato e prossimi gate: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+## Modelli candidati successivi
+KAMAL5, KAMA Cloud, Heikin Ashi, PMA, NLMS, Chronos-3, TimesFM 2.5 e KiT saranno valutati solo dopo la stabilizzazione dei dati e del protocollo. Ensemble ammesso soltanto se migliora fuori campione.
 
 ## Struttura
 - `data/`: universo e prezzi;
@@ -33,8 +35,8 @@ Il controllo qualità ha individuato anomalie su SPEQ.MI e una lacuna storica su
 - `scripts/`: esecuzione e audit;
 - `tests/`: test automatici;
 - `docs/`: protocollo, universo, registro e stato;
-- `reports/`: risultati riproducibili;
+- `reports/`: risultati riproducibili nell'artifact dei workflow;
 - `.github/workflows/`: automazioni.
 
 ---
-Aggiornamento: 2026-12-14.
+Aggiornamento: 2026-12-17.
