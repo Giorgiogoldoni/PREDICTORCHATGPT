@@ -30,6 +30,55 @@ def kama(close: pd.Series, er_window: int = 10, fast: int = 2, slow: int = 30) -
     return out
 
 
+def _ridge_walk_forward(close: pd.Series, horizons=HORIZONS, min_train: int = 252, window: int = 756, alpha: float = 10.0) -> dict[int, np.ndarray]:
+    """Causal ridge forecasts: a training label must have matured by the forecast date."""
+    s = close.astype(float)
+    logp = np.log(s)
+    r = logp.diff()
+    km = kama(s)
+    x = pd.DataFrame({
+        "ret_5": logp - logp.shift(5),
+        "ret_10": logp - logp.shift(10),
+        "ret_20": logp - logp.shift(20),
+        "ret_60": logp - logp.shift(60),
+        "vol_20": r.rolling(20).std(),
+        "vol_60": r.rolling(60).std(),
+        "kama_slope_10": np.log(km / km.shift(10)),
+        "kama_slope_30": np.log(km / km.shift(30)),
+        "drawdown_20": logp - logp.rolling(20).max(),
+        "drawdown_60": logp - logp.rolling(60).max(),
+    }, index=s.index).replace([np.inf, -np.inf], np.nan)
+    xa = x.to_numpy(dtype=float)
+    results = {}
+    for h in horizons:
+        y = (logp.shift(-h) - logp).to_numpy(dtype=float)
+        pred = np.full(len(s), np.nan, dtype=float)
+        for i in range(len(s)):
+            # At origin i, only labels ending on or before i are observable: j + h <= i.
+            end = i - h + 1
+            if end <= 0:
+                continue
+            ids = np.arange(max(0, end - window), end)
+            valid = np.isfinite(y[ids]) & np.isfinite(xa[ids]).all(axis=1)
+            ids = ids[valid]
+            if len(ids) < min_train or not np.isfinite(xa[i]).all():
+                continue
+            xt, yt = xa[ids], y[ids]
+            mu, sd = xt.mean(axis=0), xt.std(axis=0)
+            sd[sd < 1e-10] = 1.0
+            z, z0 = (xt - mu) / sd, (xa[i] - mu) / sd
+            design = np.column_stack([np.ones(len(z)), z])
+            penalty = np.eye(design.shape[1]) * alpha
+            penalty[0, 0] = 0.0
+            try:
+                beta = np.linalg.solve(design.T @ design + penalty, design.T @ yt)
+                pred[i] = float(np.r_[1.0, z0] @ beta)
+            except np.linalg.LinAlgError:
+                continue
+        results[h] = pred
+    return results
+
+
 def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
     s = close.dropna().astype(float).sort_index()
     s = s[np.isfinite(s) & (s > 0)]
@@ -37,6 +86,7 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
         s = s[~s.index.duplicated(keep="last")]
     logret = np.log(s / s.shift(1))
     km, vol20 = kama(s), logret.rolling(20).std()
+    ridge = _ridge_walk_forward(s)
     out = []
     for i in range(min_history, len(s)):
         date, price = s.index[i], s.iloc[i]
@@ -47,6 +97,7 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
         row = {"date": date, "close": price}
         for h in HORIZONS:
             row[f"zero_{h}d"] = 0.0
+            row[f"ridge_ml_{h}d"] = float(ridge[h][i]) if np.isfinite(ridge[h][i]) else np.nan
             row[f"historical_mean_{h}d"] = float(hist_r.mean() * h)
             for lookback in (20, 60):
                 row[f"momentum{lookback}_{h}d"] = float(np.log(price / s.iloc[i-lookback]) * h / lookback) if i >= lookback else np.nan
