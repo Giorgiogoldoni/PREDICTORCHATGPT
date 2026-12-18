@@ -14,9 +14,16 @@ LEDGER, EVALUATIONS = ROOT / "archive/ha_t3_regime_ledger.csv", ROOT / "archive/
 
 def main():
     registry = pd.read_csv(REGISTRY).fillna("")
+    coverage_path = ROOT / "reports/data_coverage.csv"
+    eligible = None
+    if coverage_path.exists():
+        coverage = pd.read_csv(coverage_path).fillna("")
+        eligible = set(coverage.loc[coverage["status"].isin(["downloaded", "downloaded_with_gaps"]), "yahoo_symbol"].astype(str))
     rows = []
     for _, item in registry.iterrows():
         ticker = str(item["ticker"])
+        if eligible is not None and ticker not in eligible:
+            continue
         path = DATA / (ticker.replace(".", "_") + ".csv")
         if not path.exists():
             continue
