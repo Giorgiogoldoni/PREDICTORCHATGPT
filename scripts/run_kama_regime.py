@@ -16,9 +16,16 @@ def main():
     registry = pd.read_csv(REGISTRY).fillna("")
     source_sha, run_id = os.getenv("GITHUB_SHA", "local"), os.getenv("GITHUB_RUN_ID", "local")
     version = hashlib.sha256(b"kama5_gt_kama10_and_slope5_v1").hexdigest()
+    coverage_path = ROOT / "reports/data_coverage.csv"
+    eligible = None
+    if coverage_path.exists():
+        coverage = pd.read_csv(coverage_path).fillna("")
+        eligible = set(coverage.loc[coverage["status"].isin(["downloaded", "downloaded_with_gaps"]), "yahoo_symbol"].astype(str))
     rows = []
     for _, item in registry.iterrows():
         ticker = str(item["ticker"])
+        if eligible is not None and ticker not in eligible:
+            continue
         path = DATA / (ticker.replace(".", "_") + ".csv")
         if not path.exists():
             continue
