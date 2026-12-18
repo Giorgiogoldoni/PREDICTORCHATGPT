@@ -46,8 +46,9 @@ def main():
                     # Flatten single-symbol MultiIndex columns before persisting so
                     # downstream readers can consume Open/High/Low/Close consistently.
                     adjusted = pd.DataFrame(index=raw.index)
+                    available_fields = set(raw.columns.get_level_values(0)) if isinstance(raw.columns, pd.MultiIndex) else set(raw.columns)
                     for field in ("Open", "High", "Low", "Close", "Volume"):
-                        if field not in raw.columns.get_level_values(0) if isinstance(raw.columns, pd.MultiIndex) else field not in raw.columns:
+                        if field not in available_fields:
                             continue
                         values = raw[field]
                         if isinstance(values, pd.DataFrame):
