@@ -154,3 +154,55 @@ def prospective_metrics(evaluations: pd.DataFrame) -> pd.DataFrame:
             "correlation": float(pred.corr(actual)) if len(group) > 1 else np.nan,
         })
     return pd.DataFrame(records, columns=columns).sort_values(["horizon", "model", "category", "ticker"])
+
+
+def prospective_hac_inference(evaluations: pd.DataFrame, max_lag: int | None = None) -> pd.DataFrame:
+    """Paired MAE improvement vs zero, aggregated by origin date with Newey-West HAC.
+
+    Positive improvement means the model's absolute error is smaller than zero's.
+    Cross-sectional ETF observations are averaged within each origin date before
+    inference, avoiding treating same-date ETFs as independent observations.
+    """
+    columns = [
+        "horizon", "model", "model_version", "n_origins", "mean_improvement",
+        "hac_se", "ci95_low", "ci95_high", "z_stat", "p_value_two_sided",
+        "hac_lag", "inference_status",
+    ]
+    if evaluations.empty:
+        return pd.DataFrame(columns=columns)
+    frame = evaluations.copy()
+    frame["prediction"] = pd.to_numeric(frame["prediction"], errors="coerce")
+    frame["actual"] = pd.to_numeric(frame["actual"], errors="coerce")
+    frame = frame.replace([np.inf, -np.inf], np.nan).dropna(subset=["prediction", "actual", "origin_date"])
+    frame["improvement"] = frame["actual"].abs() - (frame["prediction"] - frame["actual"]).abs()
+    rows = []
+    for (horizon, model, version), group in frame.groupby(["horizon", "model", "model_version"], dropna=False):
+        daily = group.groupby("origin_date")["improvement"].mean().sort_index()
+        values = daily.to_numpy(dtype=float)
+        n = len(values)
+        lag = min(int(max_lag if max_lag is not None else max(int(horizon) - 1, 0)), n - 1)
+        mean = float(values.mean()) if n else np.nan
+        if n < 3:
+            rows.append({"horizon": horizon, "model": model, "model_version": version,
+                         "n_origins": n, "mean_improvement": mean, "hac_se": np.nan,
+                         "ci95_low": np.nan, "ci95_high": np.nan, "z_stat": np.nan,
+                         "p_value_two_sided": np.nan, "hac_lag": lag,
+                         "inference_status": "insufficient_origins_min_3"})
+            continue
+        centered = values - mean
+        gamma0 = float(np.dot(centered, centered) / n)
+        long_run_var = gamma0
+        for k in range(1, lag + 1):
+            gamma = float(np.dot(centered[k:], centered[:-k]) / n)
+            weight = 1.0 - k / (lag + 1.0)
+            long_run_var += 2.0 * weight * gamma
+        variance_mean = max(long_run_var, 0.0) / n
+        se = float(np.sqrt(variance_mean))
+        z = mean / se if se > 0 else np.nan
+        p = float(np.math.erfc(abs(z) / np.sqrt(2.0))) if np.isfinite(z) else np.nan
+        rows.append({"horizon": horizon, "model": model, "model_version": version,
+                     "n_origins": n, "mean_improvement": mean, "hac_se": se,
+                     "ci95_low": mean - 1.96 * se, "ci95_high": mean + 1.96 * se,
+                     "z_stat": z, "p_value_two_sided": p, "hac_lag": lag,
+                     "inference_status": "normal_approx_hac_descriptive"})
+    return pd.DataFrame(rows, columns=columns).sort_values(["horizon", "model"])
