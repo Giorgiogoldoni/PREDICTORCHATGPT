@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornamento 18 dicembre 2026: baseline #80, quality #97 e Pages #92 completati con successo. Screening KAMA5/KAMA Cloud eseguito offline su 34 ETF: tutte le varianti hanno MAE peggiore dello zero e non sono state integrate. [Rapporto KAMA](KAMA5_CLOUD_SCREEN_2026-12-18.md). ETS e rolling drift restano esperimenti non promossi.
+Aggiornamento 18 dicembre 2026: baseline #84, quality #101 e Pages #98 completati con successo sul commit `9506166f`. È stato aggiunto lo screening riproducibile KAMA5/KAMA Cloud (`src/predictorchatgpt/kama_screen.py`, `scripts/screen_kama_candidates.py`) con test di causalità. Screening su 34 ETF: le varianti di previsione hanno MAE peggiore dello zero; il filtro direzionale mostra un vantaggio lieve sul campione completo ma non nella parte recente. [Rapporto KAMA](KAMA5_CLOUD_SCREEN_2026-12-18.md). ETS e rolling drift restano esperimenti non promossi.
 
 
 Aggiornato il 17 dicembre 2026.
@@ -8,7 +8,7 @@ Aggiornato il 17 dicembre 2026.
 - Repository autonomo: tutta la ricerca sui predictor resta in PREDICTORCHATGPT; nessuna integrazione operativa in BIGCHATGPT o altri repository.
 - Universo iniziale: 38 ETF / 38 ISIN distinti. Restano da verificare ticker, venue, copertura e corporate action.
 - Perimetro: esclusivamente **10 e 20 sedute future**.
-- Ultimo workflow baseline #80 completato con successo sul commit `6402666d`; quality #97 e Pages #92 completati con successo. Artifact: `predictor-baseline-10-20-50286878780`.
+- Ultimo workflow baseline #84 completato con successo sul commit `9506166f`; quality #101 e Pages #98 completati con successo. Artifact: `predictor-baseline-10-20-50288371001`.
 - Copertura run #48: 38 serie scaricate; SPEQ.MI bloccato per anomalia di prezzo, XDEQ.MI e NDIA.MI bloccati per gap gravi, VHYA.MI sotto la soglia minima di storico. Le altre serie sono passate o conservate con warning di gap ordinari.
 - I gap ordinari >7 giorni restano warning e non sono trattati come rendimenti giornalieri.
 - **Nessun predictor è validato e nessun BUY/SELL viene prodotto.**
@@ -35,7 +35,7 @@ Run #77: 38 serie scaricate; il report contiene 542 righe ETF/modello/orizzonte 
 
 ## Registro prospettico e holdout
 
-- Aggiunto un registro append-only in `archive/forecast_ledger.csv`: conserva la prima previsione all'ultima origine disponibile per ogni ticker/data/orizzonte/modello. Le righe includono fingerprint SHA-256 del motore, commit, run ID e timestamp UTC.\n- Il workflow baseline ha ora permesso `contents: write` e tenta di committare il registro dopo ogni esecuzione; il path `archive/` non attiva un nuovo run baseline. Una copia viene inclusa nell'artifact.\n- Test unitari dedicati verificano che una previsione già archiviata non venga sovrascritta e che origini diverse siano conservate.\n- Protocollo preregistrato in [PROSPECTIVE_HOLDOUT_PROTOCOL.md](PROSPECTIVE_HOLDOUT_PROTOCOL.md): durata minima fino al 30/06/2027 e almeno 100 origini maturate per modello/orizzonte.\n- **Il holdout prospettico è stato avviato: baseline #59 è terminata con successo e il commit automatico `ab9d37b` ha archiviato 474 previsioni, con prima data origine 17/12/2026. Le prime previsioni non sono ancora maturate: serviranno 10/20 nuove sedute per i rispettivi target. Il processo automatico di maturazione dei target e report out-of-sample è implementato; al run #80 non risultavano ancora target prospettici maturati.\n\n## Qualità dati
+- Aggiunto un registro append-only in `archive/forecast_ledger.csv`: conserva la prima previsione all'ultima origine disponibile per ogni ticker/data/orizzonte/modello. Le righe includono fingerprint SHA-256 del motore, commit, run ID e timestamp UTC.\n- Il workflow baseline ha ora permesso `contents: write` e tenta di committare il registro dopo ogni esecuzione; il path `archive/` non attiva un nuovo run baseline. Una copia viene inclusa nell'artifact.\n- Test unitari dedicati verificano che una previsione già archiviata non venga sovrascritta e che origini diverse siano conservate.\n- Protocollo preregistrato in [PROSPECTIVE_HOLDOUT_PROTOCOL.md](PROSPECTIVE_HOLDOUT_PROTOCOL.md): durata minima fino al 30/06/2027 e almeno 100 origini maturate per modello/orizzonte.\n- **Il holdout prospettico è stato avviato: baseline #59 è terminata con successo e il commit automatico `ab9d37b` ha archiviato 474 previsioni, con prima data origine 17/12/2026. Le prime previsioni non sono ancora maturate: serviranno 10/20 nuove sedute per i rispettivi target. Il processo automatico di maturazione dei target e report out-of-sample è implementato; al run #84 non risultavano ancora target prospettici maturati.\n\n## Qualità dati
 
 - SPEQ.MI: salti di prezzo anomali; bloccato, nessuna correzione automatica.
 - XDEQ.MI: gap storico grave; verificare la venue alternativa XDEQ.DE prima di qualsiasi uso.
