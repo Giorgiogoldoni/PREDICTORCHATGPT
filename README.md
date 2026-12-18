@@ -28,6 +28,10 @@ Il nuovo registro prospettico immutabile è in implementazione: il workflow arch
 
 ## Screening KAMA5 e KAMA Cloud (18 dicembre 2026)
 
+Il test è riproducibile con `python scripts/screen_kama_candidates.py` dopo aver scaricato i report e le serie prezzi del run baseline. Il modulo è coperto da test automatici di causalità.
+
+
+
 Screening offline su 34 ETF: le varianti KAMA5 slope e KAMA Cloud gap, anche con shrinkage 50%, non hanno battuto il benchmark a rendimento zero. Non sono state integrate. [Rapporto](docs/KAMA5_CLOUD_SCREEN_2026-12-18.md).
 
 ## Screening rolling drift (18 dicembre 2026)
