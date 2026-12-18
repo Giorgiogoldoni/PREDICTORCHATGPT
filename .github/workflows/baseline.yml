@@ -51,6 +51,10 @@ jobs:
           git add archive/*.csv
           if ! git diff --cached --quiet; then
             git commit -m "Archive prospective ETF forecasts and KAMA regime"
+            # Other scheduled/manual runs or documentation commits may advance main
+            # while this job is calculating. Rebase the generated archive commit
+            # onto the current branch before pushing to avoid losing the ledger.
+            git pull --rebase origin main
             git push
           else
             echo "No new forecast or regime origins to archive"
