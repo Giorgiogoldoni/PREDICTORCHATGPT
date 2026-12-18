@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import math
 import numpy as np
 import pandas as pd
 
@@ -199,7 +200,7 @@ def prospective_hac_inference(evaluations: pd.DataFrame, max_lag: int | None = N
         variance_mean = max(long_run_var, 0.0) / n
         se = float(np.sqrt(variance_mean))
         z = mean / se if se > 0 else np.nan
-        p = float(np.math.erfc(abs(z) / np.sqrt(2.0))) if np.isfinite(z) else np.nan
+        p = float(math.erfc(abs(z) / np.sqrt(2.0))) if np.isfinite(z) else np.nan
         rows.append({"horizon": horizon, "model": model, "model_version": version,
                      "n_origins": n, "mean_improvement": mean, "hac_se": se,
                      "ci95_low": mean - 1.96 * se, "ci95_high": mean + 1.96 * se,
