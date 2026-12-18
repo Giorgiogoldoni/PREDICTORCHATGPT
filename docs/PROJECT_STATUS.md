@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornamento 18 dicembre 2026: ETS damped è integrato nel motore, nei report walk-forward e nel registro prospettico. Quality #95, baseline #78 e Pages #89 completati con successo sul commit fd3ad287. I test verificano disponibilità, valori finiti e causalità delle previsioni ETS. Eseguito anche screening rolling drift, documentato in [ROLLING_DRIFT_SCREEN_2026-12-18.md](ROLLING_DRIFT_SCREEN_2026-12-18.md): vantaggio massimo rispetto allo zero di appena 1,4/2,5 punti base, non sufficiente per integrazione.
+Aggiornamento 18 dicembre 2026: baseline #80, quality #97 e Pages #92 completati con successo. Screening KAMA5/KAMA Cloud eseguito offline su 34 ETF: tutte le varianti hanno MAE peggiore dello zero e non sono state integrate. [Rapporto KAMA](KAMA5_CLOUD_SCREEN_2026-12-18.md). ETS e rolling drift restano esperimenti non promossi.
 
 
 Aggiornato il 17 dicembre 2026.
@@ -8,12 +8,16 @@ Aggiornato il 17 dicembre 2026.
 - Repository autonomo: tutta la ricerca sui predictor resta in PREDICTORCHATGPT; nessuna integrazione operativa in BIGCHATGPT o altri repository.
 - Universo iniziale: 38 ETF / 38 ISIN distinti. Restano da verificare ticker, venue, copertura e corporate action.
 - Perimetro: esclusivamente **10 e 20 sedute future**.
-- Ultimo workflow baseline #77 completato con successo il 18/12/2026 alle 11:06 UTC sul commit `66a1c107`; quality #94 e Pages #88 completati con successo. Artifact: `predictor-baseline-10-20-50282082153`.
+- Ultimo workflow baseline #80 completato con successo sul commit `6402666d`; quality #97 e Pages #92 completati con successo. Artifact: `predictor-baseline-10-20-50286878780`.
 - Copertura run #48: 38 serie scaricate; SPEQ.MI bloccato per anomalia di prezzo, XDEQ.MI e NDIA.MI bloccati per gap gravi, VHYA.MI sotto la soglia minima di storico. Le altre serie sono passate o conservate con warning di gap ordinari.
 - I gap ordinari >7 giorni restano warning e non sono trattati come rendimenti giornalieri.
 - **Nessun predictor è validato e nessun BUY/SELL viene prodotto.**
 
-## Risultati baseline, Ridge ed ETS
+## Risultati baseline, Ridge, ETS e KAMA
+
+Screening KAMA5/KAMA Cloud sul run #80: 34 ETF, 79.036 origini a 10d e 78.696 a 20d. Migliore variante KAMA Cloud con shrinkage 0,50: MAE medio per ETF 2,779%/3,946% contro zero 2,669%/3,700%; skill -4,11%/-6,63%. Nessuna variante promossa. Il dettaglio, inclusa una verifica descrittiva sulle date più recenti, è in [KAMA5_CLOUD_SCREEN_2026-12-18.md](KAMA5_CLOUD_SCREEN_2026-12-18.md).
+
+
 
 Screening rolling drift: finestra 252 e shrinkage 0,50 hanno dato MAE 2,6478%/3,7320% contro zero 2,6618%/3,7573%. Il vantaggio (1,4/2,5 pb) è troppo piccolo e ottenuto sul campione storico già esaminato; candidato non integrato. [Nota metodologica e risultati](ROLLING_DRIFT_SCREEN_2026-12-18.md).
 
@@ -31,7 +35,7 @@ Run #77: 38 serie scaricate; il report contiene 542 righe ETF/modello/orizzonte 
 
 ## Registro prospettico e holdout
 
-- Aggiunto un registro append-only in `archive/forecast_ledger.csv`: conserva la prima previsione all'ultima origine disponibile per ogni ticker/data/orizzonte/modello. Le righe includono fingerprint SHA-256 del motore, commit, run ID e timestamp UTC.\n- Il workflow baseline ha ora permesso `contents: write` e tenta di committare il registro dopo ogni esecuzione; il path `archive/` non attiva un nuovo run baseline. Una copia viene inclusa nell'artifact.\n- Test unitari dedicati verificano che una previsione già archiviata non venga sovrascritta e che origini diverse siano conservate.\n- Protocollo preregistrato in [PROSPECTIVE_HOLDOUT_PROTOCOL.md](PROSPECTIVE_HOLDOUT_PROTOCOL.md): durata minima fino al 30/06/2027 e almeno 100 origini maturate per modello/orizzonte.\n- **Il holdout prospettico è stato avviato: baseline #59 è terminata con successo e il commit automatico `ab9d37b` ha archiviato 474 previsioni, con prima data origine 17/12/2026. Le prime previsioni non sono ancora maturate: serviranno 10/20 nuove sedute per i rispettivi target. Il processo automatico di maturazione dei target e report out-of-sample è implementato; al run #77 non risultavano ancora target prospettici maturati.\n\n## Qualità dati
+- Aggiunto un registro append-only in `archive/forecast_ledger.csv`: conserva la prima previsione all'ultima origine disponibile per ogni ticker/data/orizzonte/modello. Le righe includono fingerprint SHA-256 del motore, commit, run ID e timestamp UTC.\n- Il workflow baseline ha ora permesso `contents: write` e tenta di committare il registro dopo ogni esecuzione; il path `archive/` non attiva un nuovo run baseline. Una copia viene inclusa nell'artifact.\n- Test unitari dedicati verificano che una previsione già archiviata non venga sovrascritta e che origini diverse siano conservate.\n- Protocollo preregistrato in [PROSPECTIVE_HOLDOUT_PROTOCOL.md](PROSPECTIVE_HOLDOUT_PROTOCOL.md): durata minima fino al 30/06/2027 e almeno 100 origini maturate per modello/orizzonte.\n- **Il holdout prospettico è stato avviato: baseline #59 è terminata con successo e il commit automatico `ab9d37b` ha archiviato 474 previsioni, con prima data origine 17/12/2026. Le prime previsioni non sono ancora maturate: serviranno 10/20 nuove sedute per i rispettivi target. Il processo automatico di maturazione dei target e report out-of-sample è implementato; al run #80 non risultavano ancora target prospettici maturati.\n\n## Qualità dati
 
 - SPEQ.MI: salti di prezzo anomali; bloccato, nessuna correzione automatica.
 - XDEQ.MI: gap storico grave; verificare la venue alternativa XDEQ.DE prima di qualsiasi uso.
