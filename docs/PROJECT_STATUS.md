@@ -1,5 +1,8 @@
 # Stato del progetto
 
+Aggiornamento 18 dicembre 2026: introdotto candidato ETS con trend smorzato (ETS(A,Ad,N)), calcolato causalmente sui rendimenti log giornalieri e proiettato a 10/20 sedute. È un'approssimazione ETS ispirata alla famiglia di metodi usata da Excel, non una replica esatta della funzione FORECAST.ETS. Il modello è incluso nel walk-forward e nel registro prospettico; resta sperimentale fino alla maturazione dei target e al confronto OOS preregistrato. Test di causalità dedicati aggiunti; workflow CI in verifica.
+
+
 Aggiornato il 17 dicembre 2026.
 
 - Repository autonomo: tutta la ricerca sui predictor resta in PREDICTORCHATGPT; nessuna integrazione operativa in BIGCHATGPT o altri repository.
