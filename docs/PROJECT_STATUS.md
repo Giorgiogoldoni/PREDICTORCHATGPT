@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Aggiornamento 18 dicembre 2026: ETS damped è integrato nel motore, nei report walk-forward e nel registro prospettico. Quality #94, baseline #77 e Pages #88 completati con successo sul commit 66a1c107. I test verificano disponibilità, valori finiti e causalità delle previsioni ETS.
+Aggiornamento 18 dicembre 2026: ETS damped è integrato nel motore, nei report walk-forward e nel registro prospettico. Quality #95, baseline #78 e Pages #89 completati con successo sul commit fd3ad287. I test verificano disponibilità, valori finiti e causalità delle previsioni ETS. Eseguito anche screening rolling drift, documentato in [ROLLING_DRIFT_SCREEN_2026-12-18.md](ROLLING_DRIFT_SCREEN_2026-12-18.md): vantaggio massimo rispetto allo zero di appena 1,4/2,5 punti base, non sufficiente per integrazione.
 
 
 Aggiornato il 17 dicembre 2026.
@@ -14,6 +14,10 @@ Aggiornato il 17 dicembre 2026.
 - **Nessun predictor è validato e nessun BUY/SELL viene prodotto.**
 
 ## Risultati baseline, Ridge ed ETS
+
+Screening rolling drift: finestra 252 e shrinkage 0,50 hanno dato MAE 2,6478%/3,7320% contro zero 2,6618%/3,7573%. Il vantaggio (1,4/2,5 pb) è troppo piccolo e ottenuto sul campione storico già esaminato; candidato non integrato. [Nota metodologica e risultati](ROLLING_DRIFT_SCREEN_2026-12-18.md).
+
+
 
 Run #77: 38 serie scaricate; il report contiene 542 righe ETF/modello/orizzonte e il walk-forward 1.256.950 osservazioni modello-target. ETS è presente per entrambi gli orizzonti (68 righe ETF/orizzonte). Media semplice delle metriche per ETF: ETS MAE 4,18% a 10 sedute contro 2,67% dello zero (skill medio per ETF -57,36%); a 20 sedute 7,21% contro 3,70% (skill -100,07%). Balanced accuracy media 46,70%/47,06%, correlazione media -0,066/-0,083. È quindi un candidato respinto sullo storico esplorativo: non va usato come predictor né promosso. Il risultato è descrittivo e non sostituisce il holdout prospettico.
 
