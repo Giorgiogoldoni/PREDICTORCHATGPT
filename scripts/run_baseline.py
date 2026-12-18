@@ -42,19 +42,34 @@ def main():
                 if raw.empty:
                     rec["status"] = "no_data"
                 else:
-                    close = raw["Close"]
-                    if isinstance(close, pd.DataFrame):
-                        close = close.iloc[:, 0]
-                    close = close.dropna().astype(float)
+                    # yfinance auto_adjust=True supplies split/dividend-adjusted OHLC.
+                    # Flatten single-symbol MultiIndex columns before persisting so
+                    # downstream readers can consume Open/High/Low/Close consistently.
+                    adjusted = pd.DataFrame(index=raw.index)
+                    for field in ("Open", "High", "Low", "Close", "Volume"):
+                        if field not in raw.columns.get_level_values(0) if isinstance(raw.columns, pd.MultiIndex) else field not in raw.columns:
+                            continue
+                        values = raw[field]
+                        if isinstance(values, pd.DataFrame):
+                            values = values.iloc[:, 0]
+                        adjusted[field] = pd.to_numeric(values, errors="coerce")
+                    if "Close" not in adjusted:
+                        rec["status"] = "missing_close"
+                        coverage.append(rec)
+                        continue
+                    adjusted = adjusted.dropna(subset=["Close"])
+                    adjusted = adjusted[~adjusted.index.duplicated(keep="last")].sort_index()
+                    close = adjusted["Close"].dropna().astype(float)
                     close = close[np.isfinite(close) & (close > 0)]
-                    close = close[~close.index.duplicated(keep="last")].sort_index()
+                    adjusted = adjusted.loc[close.index]
                     flags = audit_price_series(close)
                     for flag in flags:
                         quality.append({"ticker": symbol, **flag})
                     status, quality_status, eligible = classify_data_quality(flags, len(close))
                     rec.update(status=status, quality_status=quality_status, quality_flags=len(flags), bars=len(close), first_date=str(close.index.min().date()), last_date=str(close.index.max().date()))
-                    # Preserve provider prices; ordinary calendar gaps remain visible as warnings.
-                    close.rename("Close").to_frame().to_csv(DATA / f"{symbol.replace('.', '_')}.csv")
+                    # Preserve the full adjusted OHLCV history; downstream Heikin-Ashi
+                    # calculations require Open/High/Low as well as Close.
+                    adjusted.to_csv(DATA / f"{symbol.replace('.', '_')}.csv")
                     # Price jumps and single gaps >90 days block the series; ordinary gaps do not.
                     if eligible:
                         fc = forecast_frame(close)
