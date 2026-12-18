@@ -79,6 +79,28 @@ def _ridge_walk_forward(close: pd.Series, horizons=HORIZONS, min_train: int = 25
     return results
 
 
+def _ets_damped_walk_forward(log_returns: pd.Series, horizons=HORIZONS,
+                            alpha: float = 0.20, beta: float = 0.05,
+                            damping: float = 0.98) -> dict[int, np.ndarray]:
+    """Causal damped-trend ETS candidate; fixed parameters, no future observations."""
+    values = pd.to_numeric(log_returns, errors="coerce").to_numpy(dtype=float)
+    results = {int(h): np.full(len(values), np.nan, dtype=float) for h in horizons}
+    level, trend = np.nan, 0.0
+    for i, observation in enumerate(values):
+        if not np.isfinite(observation):
+            continue
+        if not np.isfinite(level):
+            level, trend = float(observation), 0.0
+        else:
+            previous_level = level
+            level = alpha * float(observation) + (1.0 - alpha) * (level + damping * trend)
+            trend = beta * (level - previous_level) + (1.0 - beta) * damping * trend
+        for h in results:
+            steps = np.arange(1, h + 1, dtype=float)
+            results[h][i] = float(h * level + trend * np.sum(damping ** steps))
+    return results
+
+
 def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
     s = close.dropna().astype(float).sort_index()
     s = s[np.isfinite(s) & (s > 0)]
@@ -87,6 +109,7 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
     logret = np.log(s / s.shift(1))
     km, vol20 = kama(s), logret.rolling(20).std()
     ridge = _ridge_walk_forward(s)
+    ets = _ets_damped_walk_forward(logret)
     out = []
     for i in range(min_history, len(s)):
         date, price = s.index[i], s.iloc[i]
@@ -98,6 +121,7 @@ def forecast_frame(close: pd.Series, min_history: int = 252) -> pd.DataFrame:
         for h in HORIZONS:
             row[f"zero_{h}d"] = 0.0
             row[f"ridge_ml_{h}d"] = float(ridge[h][i]) if np.isfinite(ridge[h][i]) else np.nan
+            row[f"ets_damped_{h}d"] = float(ets[h][i]) if np.isfinite(ets[h][i]) else np.nan
             row[f"historical_mean_{h}d"] = float(hist_r.mean() * h)
             for lookback in (20, 60):
                 row[f"momentum{lookback}_{h}d"] = float(np.log(price / s.iloc[i-lookback]) * h / lookback) if i >= lookback else np.nan
