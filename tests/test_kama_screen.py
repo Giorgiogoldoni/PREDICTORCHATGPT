@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from scripts.screen_kama_candidates import (
+from predictorchatgpt.kama_screen import (
     build_kama_candidates,
     candidate_metrics,
     regime_direction_summary,
