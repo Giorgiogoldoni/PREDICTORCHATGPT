@@ -26,6 +26,10 @@ Ultimo audit: **17 dicembre 2026**. I workflow baseline #48, quality #68 e Pages
 
 Il nuovo registro prospettico immutabile è in implementazione: il workflow archivia la prima previsione per ETF/data/orizzonte/modello, con fingerprint del motore e provenienza. Il periodo holdout non è dichiarato avviato finché un run non termina con successo e committa il registro. Protocollo: [holdout prospettico](docs/PROSPECTIVE_HOLDOUT_PROTOCOL.md).\n\nDettagli: [Audit baseline](docs/BASELINE_AUDIT_2026-12-17.md). [Diagnostica estesa](docs/BASELINE_DIAGNOSTICS_2026-12-17.md). [Risultati Ridge](docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md). [Inferenza paired HAC/bootstrap run #48](docs/PAIRED_INFERENCE_RUN48_2026-12-17.md). [Stato e prossimi gate](docs/PROJECT_STATUS.md).
 
+## Screening KAMA5 e KAMA Cloud (18 dicembre 2026)
+
+Screening offline su 34 ETF: le varianti KAMA5 slope e KAMA Cloud gap, anche con shrinkage 50%, non hanno battuto il benchmark a rendimento zero. Non sono state integrate. [Rapporto](docs/KAMA5_CLOUD_SCREEN_2026-12-18.md).
+
 ## Screening rolling drift (18 dicembre 2026)
 
 È stato provato offline uno screening di medie mobili dei rendimenti con finestre 20/40/60/120/252 e shrinkage 0,25/0,50/1,00. Il miglior settaggio ha migliorato il benchmark zero di appena 1,4/2,5 punti base su 10/20 sedute sul campione storico già esaminato. Non è stato integrato. [Risultati](docs/ROLLING_DRIFT_SCREEN_2026-12-18.md).
