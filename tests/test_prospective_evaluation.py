@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from predictorchatgpt.evaluation import mature_forecasts, prospective_metrics
+from predictorchatgpt.evaluation import mature_forecasts, prospective_metrics, prospective_hac_inference
 
 
 def _ledger(path: Path, origin="2026-01-02", horizon=10):
@@ -67,3 +67,28 @@ def test_metrics_compare_with_zero_and_report_coverage():
     assert metrics.iloc[0].mae == 0.02
     assert metrics.iloc[0].mae_skill_vs_zero == 0.0
     assert metrics.iloc[0].directional_coverage == 0.0
+
+
+
+def test_hac_inference_aggregates_by_origin_date_and_reports_insufficient_sample():
+    rows = []
+    for day, actual in enumerate([0.02, -0.01, 0.03, -0.02, 0.01]):
+        rows.append({
+            "horizon": 10, "model": "candidate", "model_version": "v1",
+            "origin_date": f"2026-02-{day + 1:02d}",
+            "prediction": actual * 0.5, "actual": actual, "ticker": "A.MI",
+        })
+        rows.append({
+            "horizon": 10, "model": "candidate", "model_version": "v1",
+            "origin_date": f"2026-02-{day + 1:02d}",
+            "prediction": actual * 0.5, "actual": actual, "ticker": "B.MI",
+        })
+    result = prospective_hac_inference(pd.DataFrame(rows))
+    assert len(result) == 1
+    assert result.iloc[0].n_origins == 5
+    assert result.iloc[0].mean_improvement > 0
+    assert result.iloc[0].inference_status == "normal_approx_hac_descriptive"
+
+    short = prospective_hac_inference(pd.DataFrame(rows[:4]))
+    assert short.iloc[0].n_origins == 2
+    assert short.iloc[0].inference_status == "insufficient_origins_min_3"
