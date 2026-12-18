@@ -138,3 +138,26 @@ def test_ridge_model_is_reported_for_both_horizons():
     assert "ridge_ml_20d" in result.columns
     assert result["ridge_ml_10d"].notna().any()
     assert result["ridge_ml_20d"].notna().any()
+
+
+
+def test_ets_damped_forecasts_are_available_for_both_horizons():
+    result = forecast_frame(prices(900))
+    for horizon in (10, 20):
+        column = f"ets_damped_{horizon}d"
+        assert column in result.columns
+        assert result[column].notna().any()
+        assert np.isfinite(result[column].dropna()).all()
+
+
+def test_ets_damped_forecasts_are_causal_to_the_forecast_origin():
+    s = prices(900)
+    base = forecast_frame(s)
+    changed = s.copy()
+    changed.iloc[-1] *= 3
+    altered = forecast_frame(changed)
+    columns = ["ets_damped_10d", "ets_damped_20d"]
+    pd.testing.assert_frame_equal(
+        base.loc[base.date < s.index[-1], ["date"] + columns].reset_index(drop=True),
+        altered.loc[altered.date < s.index[-1], ["date"] + columns].reset_index(drop=True),
+    )
