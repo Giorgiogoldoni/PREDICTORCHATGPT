@@ -12,7 +12,7 @@ import yfinance as yf
 
 from predictorchatgpt.engine import audit_price_series, classify_data_quality, evaluate_forecasts, forecast_frame, resolve_yahoo_symbol
 from predictorchatgpt.ledger import append_forecast_ledger
-from predictorchatgpt.evaluation import mature_forecasts, prospective_metrics
+from predictorchatgpt.evaluation import mature_forecasts, prospective_metrics, prospective_hac_inference
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY, DATA, REPORTS = ROOT / "data/universe_registry.csv", ROOT / "data/prices", ROOT / "reports"
@@ -95,6 +95,7 @@ def main():
         evaluated_at_utc=pd.Timestamp.now(tz="UTC").isoformat(),
     )
     prospective_metrics(evaluations).to_csv(REPORTS / "prospective_oos_metrics.csv", index=False)
+    prospective_hac_inference(evaluations).to_csv(REPORTS / "prospective_hac_inference.csv", index=False)
     print(f"Previsioni prospettiche archiviate: {appended} | valutazioni maturate: {evaluation_count}")
     print(f"Valutazioni prospettiche totali: {len(evaluations)} | archivio: {ROOT / 'archive/forecast_evaluations.csv'}")
     print(f"ETF censiti: {len(registry)} | scaricati: {sum(x['status'] in ('downloaded', 'downloaded_with_gaps', 'data_quality_review', 'insufficient_history') for x in coverage)} | gap warning: {sum(x['status']=='downloaded_with_gaps' for x in coverage)} | in revisione qualità: {sum(x['status']=='data_quality_review' for x in coverage)} | storico insufficiente: {sum(x['status']=='insufficient_history' for x in coverage)} | flag qualità: {len(quality)}")
