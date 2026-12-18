@@ -26,6 +26,10 @@ Ultimo audit: **17 dicembre 2026**. I workflow baseline #48, quality #68 e Pages
 
 Il nuovo registro prospettico immutabile è in implementazione: il workflow archivia la prima previsione per ETF/data/orizzonte/modello, con fingerprint del motore e provenienza. Il periodo holdout non è dichiarato avviato finché un run non termina con successo e committa il registro. Protocollo: [holdout prospettico](docs/PROSPECTIVE_HOLDOUT_PROTOCOL.md).\n\nDettagli: [Audit baseline](docs/BASELINE_AUDIT_2026-12-17.md). [Diagnostica estesa](docs/BASELINE_DIAGNOSTICS_2026-12-17.md). [Risultati Ridge](docs/RIDGE_WALKFORWARD_RESULTS_2026-12-17.md). [Inferenza paired HAC/bootstrap run #48](docs/PAIRED_INFERENCE_RUN48_2026-12-17.md). [Stato e prossimi gate](docs/PROJECT_STATUS.md).
 
+## Candidato ETS (18 dicembre 2026)
+
+Aggiunto `ets_damped_10d` e `ets_damped_20d`: modello ETS(A,Ad,N) a trend additivo smorzato, con parametri fissi alpha=0,20, beta=0,05 e damping=0,98. I rendimenti log giornalieri vengono aggiornati in modo ricorsivo; la previsione è la somma delle proiezioni giornaliere future. La procedura è causale e leggera, ma non replica esattamente Excel FORECAST.ETS (che seleziona automaticamente componenti/stagionalità). Va confrontata con zero, historical mean, Momentum, KAMA, Donchian e Ridge sulle medesime origini. Non promuovere prima di almeno 100 origini maturate per orizzonte e delle verifiche inferenziali previste.
+
 ## Modelli candidati successivi
 KAMAL5, KAMA Cloud, Heikin Ashi, PMA, NLMS, Chronos-3, TimesFM 2.5 e KiT saranno valutati solo dopo la stabilizzazione dei dati e del protocollo. Ensemble ammesso soltanto se migliora fuori campione.
 
