@@ -91,7 +91,7 @@ def build_cloud_component_candidates(walkforward: pd.DataFrame, prices_dir: Path
 
 
 def main() -> None:
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     reports, prices = root / "reports", root / "data/prices"
     walkforward = pd.read_csv(reports / "walkforward_predictions.csv")
     candidates = build_cloud_component_candidates(walkforward, prices)
