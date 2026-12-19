@@ -1,1 +1,1 @@
-ticker,category,origin_date,target_date,horizon,state,actual_direction,model,model_version,source_sha,run_id
+ticker,category,origin_date,target_date,horizon,state,actual_direction,actual_log_return,model,model_version,source_sha,run_id
