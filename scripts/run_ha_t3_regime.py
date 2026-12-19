@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from predictorchatgpt.ha_t3_regime import latest_ha_t3_signals, archive_and_evaluate
-from predictorchatgpt.kama_regime import EVAL_COLUMNS
+from predictorchatgpt.kama_regime import EVAL_COLUMNS, regime_hac_inference
 from predictorchatgpt.engine import resolve_yahoo_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +38,9 @@ def main():
         rows, LEDGER, DATA, EVALUATIONS
     )
     metrics.to_csv(ROOT / "reports/ha_t3_regime_prospective_metrics.csv", index=False)
+    regime_hac_inference(evaluations).to_csv(
+        ROOT / "reports/ha_t3_regime_hac_inference.csv", index=False
+    )
     print(f"HA-T3 signals archived: {appended}; matured evaluations: {matured}; total: {len(evaluations)}")
     print(metrics.to_string(index=False))
 
