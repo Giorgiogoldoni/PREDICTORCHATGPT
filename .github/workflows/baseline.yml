@@ -46,6 +46,8 @@ jobs:
         run: python scripts/run_kama_regime.py
       - name: Record and evaluate Heikin Ashi T3 regime separately
         run: python scripts/run_ha_t3_regime.py
+      - name: Record and evaluate contrarian KAMA plus HA-T3 regime separately
+        run: python scripts/run_contrarian_regime.py
       - name: Commit first-seen forecast and regime ledgers
         run: |
           git config user.name "github-actions[bot]"
