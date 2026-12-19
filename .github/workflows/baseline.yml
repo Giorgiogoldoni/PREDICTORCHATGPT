@@ -1,4 +1,4 @@
-name: ETF baseline 10-20 sessions
+name: ETF baseline 5-10-20 sessions
 
 on:
   push:
@@ -71,7 +71,7 @@ jobs:
       - name: Upload reports
         uses: actions/upload-artifact@v4
         with:
-          name: predictor-baseline-10-20-${{ github.run_id }}
+          name: predictor-baseline-5-10-20-${{ github.run_id }}
           path: |
             reports/*.csv
             data/prices/*.csv
