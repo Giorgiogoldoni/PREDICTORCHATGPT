@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from predictorchatgpt.contrarian_regime import latest_contrarian_signals, archive_and_evaluate
+from predictorchatgpt.kama_regime import regime_hac_inference
 from predictorchatgpt.engine import resolve_yahoo_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,9 @@ def main():
         rows, LEDGER, DATA, EVALUATIONS
     )
     metrics.to_csv(ROOT / "reports/contrarian_regime_prospective_metrics.csv", index=False)
+    regime_hac_inference(evaluations).to_csv(
+        ROOT / "reports/contrarian_regime_hac_inference.csv", index=False
+    )
     print(
         f"Contrarian agreement signals archived: {appended}; "
         f"matured evaluations: {matured}; total: {len(evaluations)}"
