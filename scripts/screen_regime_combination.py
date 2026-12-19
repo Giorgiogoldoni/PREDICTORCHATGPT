@@ -71,6 +71,9 @@ def evaluate_universe(coverage: pd.DataFrame) -> pd.DataFrame:
                     "kama": k_state,
                     "ha_t3": h_state,
                     "combo_agreement": k_state if k_state == h_state else 0,
+                    "kama_contrarian": -k_state,
+                    "ha_t3_contrarian": -h_state,
+                    "combo_contrarian": -(k_state if k_state == h_state else 0),
                 })
     return pd.DataFrame(rows)
 
@@ -82,6 +85,9 @@ def summarize(frame: pd.DataFrame, sample: str) -> pd.DataFrame:
             ("KAMA", "kama"),
             ("HA_T3", "ha_t3"),
             ("COMBO_AGREEMENT", "combo_agreement"),
+            ("KAMA_CONTRARIAN", "kama_contrarian"),
+            ("HA_T3_CONTRARIAN", "ha_t3_contrarian"),
+            ("COMBO_CONTRARIAN", "combo_contrarian"),
         ):
             active = group[column] != 0
             actual = group["actual"]
