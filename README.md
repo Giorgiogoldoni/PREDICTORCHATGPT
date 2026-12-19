@@ -33,6 +33,9 @@ Test riproducibile con `python scripts/screen_kama_candidates.py`. Le varianti K
 ### Esperimento prospettico separato: KAMA regime
 Il filtro bullish/bearish/neutral viene ora registrato e valutato separatamente dalle previsioni quantitative, per non confondere uno stato direzionale con un rendimento atteso. I file sono `archive/kama_regime_ledger.csv` e `archive/kama_regime_evaluations.csv`; le metriche sono `reports/kama_regime_prospective_metrics.csv`. Regola e criteri di valutazione sono congelati in [protocollo KAMA regime](docs/KAMA_REGIME_PROSPECTIVE_PROTOCOL.md). Nessun uso operativo prima del 30/06/2027 e di almeno 100 origini maturate per orizzonte.
 
+### Esperimento prospettico contrarian KAMA + HA-T3
+Il controllo storico suggerisce di testare, senza promuoverla, una regola distinta: invertire il segnale soltanto quando KAMA e HA-T3 concordano in modo non neutrale; disaccordo e neutralità restano flat. Il modello ha identità e archivio prospettico separati. [Protocollo e risultati storici](docs/CONTRARIAN_KAMA_HA_T3_PROTOCOL_2026-12-19.md).
+
 ### Confronto storico KAMA + HA-T3
 Screen descrittivo della regola di accordo e controllo cronologico, con script riproducibile. L'accordo non ha mostrato un miglioramento convincente rispetto ai filtri singoli e non è promosso. L'audit ha inoltre corretto la risoluzione dei simboli Yahoo nei due runner prospettici. [Risultati e metodologia](docs/KAMA_HA_T3_COMBINATION_SCREEN_2026-12-19.md).
 
