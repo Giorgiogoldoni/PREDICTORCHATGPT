@@ -20,9 +20,10 @@ def analyze_ticker(path: Path) -> pd.DataFrame:
         return pd.DataFrame()
 
     lines = pd.DataFrame({p: kama(close, er_window=p) for p in PERIODS})
+    reference = kama(close, er_window=100)
     # Cloud width is the percentage distance between the upper and lower KAMA envelopes.
     width = np.log(lines.max(axis=1) / lines.min(axis=1))
-    reference = kama(close, er_window=100)\n    # A local expansion peak is confirmed only on the first subsequent contraction.
+    # A local expansion peak is confirmed only on the first subsequent contraction.
     # This avoids using future observations to timestamp the actionable event.
     peak = (width.shift(1) > width.shift(2)) & (width.shift(1) >= width)
     contracting = width < width.shift(1)
@@ -38,8 +39,7 @@ def analyze_ticker(path: Path) -> pd.DataFrame:
     rows = []
     for i in chosen:
         # Use the cloud direction as it was observable at the event close.
-        ref = kama(close, er_window=100)
-        direction = int(np.sign(ref.iloc[i] - ref.iloc[max(0, i - 5)]))
+        direction = int(np.sign(reference.iloc[i] - reference.iloc[max(0, i - 5)]))
         if direction == 0:
             direction = int(np.sign(lines.iloc[i].diff(axis=1).median())) if i else 0
         row = {
