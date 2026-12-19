@@ -34,6 +34,7 @@ L'esecuzione programmata è fissata alle 22:30 UTC nei giorni feriali, dopo la c
 - Le previsioni sono associate al fingerprint del motore. Un fingerprint diverso identifica una versione diversa e non può essere aggregato silenziosamente con la versione iniziale.
 - Durante il periodo di holdout non si modificano feature, parametri, universo, criteri di eleggibilità o regole di valutazione dei modelli primari.
 - Nuovi indicatori (KAMA Cloud, KAMAL5, Heikin Ashi + T3, PMA, NLMS) sono esperimenti separati e non possono sostituire i modelli primari in base ai risultati osservati nell'holdout.
+- La verifica KAMA Cloud esamina separatamente tutte le 19 componenti KAMA(5, 10, ..., 95), la KAMA(100) di riferimento, la pendenza a 5 sedute di ciascuna componente, la breadth di nuvola, la pendenza mediana e il divario KAMA(5)/KAMA(100). Le versioni raw e shrink 50% sono confrontate contro forecast zero. Il regime breadth richiede almeno 15 componenti valide e almeno il 60% concorde; è un esperimento distinto, non un segnale operativo.
 - I foundation model (Chronos-3, TimesFM) richiedono un protocollo/versione separati e non entrano retroattivamente nel confronto primario.
 
 ## Confronti e metriche predefiniti
