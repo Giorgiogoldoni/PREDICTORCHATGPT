@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 
-from scripts.screen_kama_cloud_exhaustion import eligible_price_paths
+from predictorchatgpt.data_quality import eligible_price_paths
 
 
 def test_cloud_exhaustion_uses_only_quality_eligible_histories(tmp_path: Path):
