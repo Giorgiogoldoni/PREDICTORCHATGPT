@@ -1,6 +1,6 @@
 # Protocollo holdout prospettico e registro previsioni
 
-Aggiornato: 17 dicembre 2026.
+Aggiornato: 19 dicembre 2026.
 
 ## Obiettivo
 
@@ -17,13 +17,17 @@ Ogni riga conserva:
 - fingerprint SHA-256 del motore `engine.py`;
 - commit Git, run ID e timestamp UTC di acquisizione.
 
-Chiave univoca: `ticker + origin_date + horizon + model`. La prima previsione registrata vince: le esecuzioni successive non possono riscriverla. Il workflow committa il registro nel repository e include una copia nell'artifact del run. L'archivio persistente Git è la fonte primaria; gli artifact sono copie di controllo.
+Chiave univoca: `ticker + origin_date + horizon + model + model_version`. La prima previsione registrata vince: le esecuzioni successive non possono riscriverla. Il workflow committa il registro nel repository e include una copia nell'artifact del run. L'archivio persistente Git è la fonte primaria; gli artifact sono copie di controllo.
 
 ## Inizio e durata
 
 Il holdout prospettico inizia **solo dopo il primo run del nuovo workflow che termina con successo e committa almeno una riga nel registro**. La data effettiva di inizio sarà la prima `origin_date` effettivamente archiviata, non la data di questo documento.
 
 Durata minima: fino al 30 giugno 2027 e comunque non meno di 100 origini maturate per modello/orizzonte sui dati eleggibili. Le previsioni a 20 sedute diventano valutabili solo dopo che sono disponibili 20 nuove osservazioni di mercato dalla data origine.
+
+## Acquisizione dei prezzi
+
+L'esecuzione programmata è fissata alle 22:30 UTC nei giorni feriali, dopo la chiusura della sessione regolare USA. Questo riduce il rischio di archiviare candele giornaliere ancora in formazione per gli ETF statunitensi. Le esecuzioni manuali durante la seduta non devono essere considerate origini valide per il test: prima di archiviare una nuova origine occorre verificare che la barra giornaliera sia definitiva per il relativo mercato.
 
 ## Congelamento dei modelli
 
@@ -62,4 +66,4 @@ Le previsioni probabilistiche e gli intervalli saranno introdotti solo dopo una 
 
 ## Limiti attuali
 
-La pipeline archivia le previsioni più recenti e impedisce sovrascritture per la stessa chiave. Non è ancora implementato il processo automatico che associa i target maturati, produce il report prospettico e applica l'inferenza panel completa. Il holdout non è quindi dichiarato avviato finché non è verificato il primo commit riuscito del registro e non è attivo il successivo processo di maturazione.
+La pipeline archivia le previsioni e impedisce sovrascritture per la stessa chiave. Il processo di maturazione è attivo per i forecast numerici e per i regimi KAMA/HA-T3/Contrarian; i report di valutazione vengono aggiornati quando sono disponibili 10/20 nuove osservazioni. La significatività resta descrittiva finché non è disponibile un campione prospettico adeguato e non sono superati i controlli panel completi.

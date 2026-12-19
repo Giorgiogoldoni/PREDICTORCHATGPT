@@ -14,7 +14,8 @@ on:
       - ".github/workflows/baseline.yml"
   workflow_dispatch:
   schedule:
-    - cron: "15 18 * * 1-5"
+    # Run after the US regular session has closed; avoid partial daily candles.
+    - cron: "30 22 * * 1-5"
 
 permissions:
   contents: write
