@@ -60,7 +60,7 @@ def mature_forecasts(
             model_version = str(item.get("model_version") or "")
         except (TypeError, ValueError):
             continue
-        if not ticker or horizon not in (10, 20) or not np.isfinite(prediction):
+        if not ticker or horizon not in (5, 10, 20) or not np.isfinite(prediction):
             continue
         key = (ticker, origin.date().isoformat(), str(horizon), str(item.get("model") or ""), model_version)
         if key in known:
