@@ -17,12 +17,12 @@ def test_kama_is_causal_and_aligned():
     pd.testing.assert_series_equal(base.iloc[:-1], kama(changed).iloc[:-1])
 
 
-def test_forecasts_only_include_10_and_20_sessions():
+def test_forecasts_include_5_10_and_20_sessions():
     result = forecast_frame(prices())
     assert len(result) > 0
-    assert any(c.endswith("_10d") for c in result.columns)
-    assert any(c.endswith("_20d") for c in result.columns)
-    assert not any(c.endswith("_5d") or c.endswith("_60d") for c in result.columns)
+    for horizon in (5, 10, 20):
+        assert any(c.endswith(f"_{horizon}d") for c in result.columns)
+    assert not any(c.endswith("_60d") for c in result.columns)
 
 
 def test_evaluation_excludes_unmatured_targets():
@@ -31,7 +31,7 @@ def test_evaluation_excludes_unmatured_targets():
     detail, metrics = evaluate_forecasts(s, fc, "TEST")
     assert not detail.empty
     assert detail.groupby("horizon").date.max().loc[20] < s.index[-1]
-    assert set(metrics.horizon) == {10, 20}
+    assert set(metrics.horizon) == {5, 10, 20}
 
 
 def test_zero_forecast_has_no_directional_score():
@@ -39,7 +39,7 @@ def test_zero_forecast_has_no_directional_score():
     fc = forecast_frame(s)
     detail, metrics = evaluate_forecasts(s, fc, "TEST")
     zero = metrics[metrics.model == "zero"]
-    assert len(zero) == 2
+    assert len(zero) == 3
     assert zero.directional_accuracy.isna().all()
     assert zero.balanced_accuracy.isna().all()
     assert (zero.directional_coverage == 0).all()
@@ -125,7 +125,7 @@ def test_ridge_forecasts_are_causal_to_the_forecast_origin():
     changed = s.copy()
     changed.iloc[-1] *= 3
     altered = forecast_frame(changed)
-    cols = ["ridge_ml_10d", "ridge_ml_20d"]
+    cols = ["ridge_ml_5d", "ridge_ml_10d", "ridge_ml_20d"]
     pd.testing.assert_frame_equal(
         base.loc[base.date < s.index[-1], ["date"] + cols].reset_index(drop=True),
         altered.loc[altered.date < s.index[-1], ["date"] + cols].reset_index(drop=True),
@@ -134,16 +134,16 @@ def test_ridge_forecasts_are_causal_to_the_forecast_origin():
 
 def test_ridge_model_is_reported_for_both_horizons():
     result = forecast_frame(prices(900))
-    assert "ridge_ml_10d" in result.columns
-    assert "ridge_ml_20d" in result.columns
-    assert result["ridge_ml_10d"].notna().any()
-    assert result["ridge_ml_20d"].notna().any()
+    for horizon in (5, 10, 20):
+        column = f"ridge_ml_{horizon}d"
+        assert column in result.columns
+        assert result[column].notna().any()
 
 
 
 def test_ets_damped_forecasts_are_available_for_both_horizons():
     result = forecast_frame(prices(900))
-    for horizon in (10, 20):
+    for horizon in (5, 10, 20):
         column = f"ets_damped_{horizon}d"
         assert column in result.columns
         assert result[column].notna().any()
@@ -156,7 +156,7 @@ def test_ets_damped_forecasts_are_causal_to_the_forecast_origin():
     changed = s.copy()
     changed.iloc[-1] *= 3
     altered = forecast_frame(changed)
-    columns = ["ets_damped_10d", "ets_damped_20d"]
+    columns = ["ets_damped_5d", "ets_damped_10d", "ets_damped_20d"]
     pd.testing.assert_frame_equal(
         base.loc[base.date < s.index[-1], ["date"] + columns].reset_index(drop=True),
         altered.loc[altered.date < s.index[-1], ["date"] + columns].reset_index(drop=True),
