@@ -8,6 +8,24 @@ from predictorchatgpt.engine import kama
 
 PERIODS = tuple(range(5, 100, 5))
 HORIZONS = (1, 3, 5, 10, 20)
+ELIGIBLE_STATUSES = {"downloaded", "downloaded_with_gaps"}
+
+
+def eligible_price_paths(prices_dir: Path, coverage_path: Path) -> list[Path]:
+    """Fail closed: only screen ETF histories accepted by the main data audit."""
+    if not coverage_path.exists():
+        raise FileNotFoundError(f"Required data-quality report not found: {coverage_path}")
+    coverage = pd.read_csv(coverage_path).fillna("")
+    required = {"yahoo_symbol", "status"}
+    if not required.issubset(coverage.columns):
+        raise ValueError(f"Coverage report must contain columns: {sorted(required)}")
+    eligible = set(
+        coverage.loc[coverage["status"].isin(ELIGIBLE_STATUSES), "yahoo_symbol"].astype(str)
+    )
+    return [
+        path for path in sorted(prices_dir.glob("*.csv"))
+        if path.stem.replace("_", ".") in eligible
+    ]
 
 
 def analyze_ticker(path: Path) -> pd.DataFrame:
@@ -21,14 +39,12 @@ def analyze_ticker(path: Path) -> pd.DataFrame:
 
     lines = pd.DataFrame({p: kama(close, er_window=p) for p in PERIODS})
     reference = kama(close, er_window=100)
-    # Cloud width is the percentage distance between the upper and lower KAMA envelopes.
     width = np.log(lines.max(axis=1) / lines.min(axis=1))
-    # A local expansion peak is confirmed only on the first subsequent contraction.
-    # This avoids using future observations to timestamp the actionable event.
+    # The peak is timestamped only after the first contraction is observable.
     peak = (width.shift(1) > width.shift(2)) & (width.shift(1) >= width)
     contracting = width < width.shift(1)
     event = peak & contracting & width.shift(1).notna()
-    # Suppress clustered triggers: retain the first event, then wait 5 sessions.
+
     chosen = []
     last = -10_000
     for i, flag in enumerate(event.fillna(False).to_numpy()):
@@ -38,10 +54,11 @@ def analyze_ticker(path: Path) -> pd.DataFrame:
 
     rows = []
     for i in chosen:
-        # Use the cloud direction as it was observable at the event close.
         direction = int(np.sign(reference.iloc[i] - reference.iloc[max(0, i - 5)]))
-        if direction == 0:
-            direction = int(np.sign(lines.iloc[i].diff(axis=1).median())) if i else 0
+        if direction == 0 and i >= 5:
+            # Fallback uses median 5-session slope across KAMA components.
+            component_slopes = np.log(lines.iloc[i] / lines.iloc[i - 5])
+            direction = int(np.sign(component_slopes.median()))
         row = {
             "ticker": ticker, "date": close.index[i].date().isoformat(),
             "direction": direction, "cloud_width": float(width.iloc[i]),
@@ -62,15 +79,20 @@ def main() -> None:
     root = Path(__file__).resolve().parents[1]
     out = root / "reports"
     out.mkdir(exist_ok=True)
-    parts = [analyze_ticker(p) for p in sorted((root / "data/prices").glob("*.csv"))]
+    paths = eligible_price_paths(root / "data/prices", out / "data_coverage.csv")
+    parts = [analyze_ticker(path) for path in paths]
     events = pd.concat([p for p in parts if not p.empty], ignore_index=True) if any(not p.empty for p in parts) else pd.DataFrame()
     events.to_csv(out / "kama_cloud_exhaustion_events.csv", index=False)
+
     summary = []
     if not events.empty:
-        for side, group in [("all", events), ("bullish_cloud", events[events.direction > 0]), ("bearish_cloud", events[events.direction < 0]), ("direction_neutral", events[events.direction == 0])]:
+        for side, group in [
+            ("all", events), ("bullish_cloud", events[events.direction > 0]),
+            ("bearish_cloud", events[events.direction < 0]),
+            ("direction_neutral", events[events.direction == 0]),
+        ]:
             for h in HORIZONS:
-                col = f"return_{h}d"
-                signed = f"trend_signed_{h}d"
+                col, signed = f"return_{h}d", f"trend_signed_{h}d"
                 valid = group.dropna(subset=[col])
                 if valid.empty:
                     continue
@@ -83,6 +105,8 @@ def main() -> None:
                     "mean_cloud_width": valid.cloud_width.mean(),
                 })
     pd.DataFrame(summary).to_csv(out / "kama_cloud_exhaustion_summary.csv", index=False)
+    excluded = len(list((root / "data/prices").glob("*.csv"))) - len(paths)
+    print(f"Eligible ETF histories: {len(paths)} | excluded by data-quality gate: {excluded}")
     print(pd.DataFrame(summary).to_string(index=False) if summary else "No confirmed cloud contraction events")
 
 
