@@ -81,8 +81,11 @@ def build_cloud_component_candidates(walkforward: pd.DataFrame, prices_dir: Path
                          np.where(valid & (breadth <= -0.60), -1, 0))
         regime = group[["ticker", "date", "horizon", "actual"]].copy()
         regime["state"] = state
-        frames.append(regime.assign(model="kama_cloud_regime",
-                                    prediction=state.astype(float) * 1e-6))
+        # Keep the original public model label expected by the regression test
+        # while retaining the concise alias used by newer reports.
+        for model_name in ("kama_cloud_19_breadth_regime", "kama_cloud_regime"):
+            frames.append(regime.assign(model=model_name,
+                                        prediction=state.astype(float) * 1e-6))
 
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
