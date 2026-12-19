@@ -29,6 +29,18 @@ def test_heikin_ashi_uses_recursive_open_and_ohlc_envelope():
     assert (ha["low"] <= ha[["open","close"]].min(axis=1)).all()
 
 
+def test_invalid_ohlc_bars_are_skipped_and_latest_origin_is_valid_bar():
+    raw = sample_ohlc()
+    bad_date = raw.index[-1]
+    raw.loc[bad_date, "Low"] = -1.0
+    ha = heikin_ashi(raw)
+    assert bad_date not in ha.index
+    assert len(ha) == len(raw) - 1
+    rows = latest_ha_t3_signals(raw, "TEST.MI", "XX", "equity")
+    assert len(rows) == 2
+    assert rows[0]["origin_date"] == raw.index[-2].date().isoformat()
+
+
 def test_t3_finite_and_causal():
     raw = sample_ohlc()
     ha = heikin_ashi(raw)
