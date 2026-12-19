@@ -10,6 +10,7 @@ from predictorchatgpt.kama_regime import (
     regime_metrics,
 )
 from predictorchatgpt.ha_t3_regime import latest_ha_t3_signals
+from predictorchatgpt.candles import clean_positive_ohlc
 
 MODEL = "kama_ha_contrarian_agreement"
 MODEL_VERSION = hashlib.sha256(
@@ -33,8 +34,7 @@ def latest_contrarian_signals(
     run_id: str = "",
     captured_at_utc: str | None = None,
 ) -> list[dict]:
-    clean = ohlc[["Open", "High", "Low", "Close"]].apply(pd.to_numeric, errors="coerce")
-    clean = clean.dropna()
+    clean = clean_positive_ohlc(ohlc)
     if clean.empty:
         return []
     kama_rows = latest_regime_signals(
@@ -44,6 +44,8 @@ def latest_contrarian_signals(
         clean, ticker, isin, category, source_sha, run_id, captured_at_utc
     )
     if not kama_rows or not ha_rows:
+        return []
+    if kama_rows[0]["origin_date"] != ha_rows[0]["origin_date"]:
         return []
     state = contrarian_agreement_state(kama_rows[0]["state"], ha_rows[0]["state"])
     origin = kama_rows[0]["origin_date"]
