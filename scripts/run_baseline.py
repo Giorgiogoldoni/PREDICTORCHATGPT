@@ -77,7 +77,7 @@ def main():
                         if not fc.empty:
                             latest = fc.iloc[-1]
                             origin = pd.Timestamp(latest["date"]).date().isoformat()
-                            for h in (10, 20):
+                            for h in (5, 10, 20):
                                 suffix = f"_{h}d"
                                 for column in [c for c in fc.columns if c.endswith(suffix)]:
                                     latest_snapshots.append({
