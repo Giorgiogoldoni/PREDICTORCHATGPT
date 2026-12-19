@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from predictorchatgpt.kama_regime import (
-    append_regime_ledger, latest_regime_signals, mature_regime_signals, regime_metrics
+    append_regime_ledger, latest_regime_signals, mature_regime_signals, regime_metrics, regime_hac_inference
 )
 
 
@@ -38,4 +38,23 @@ def test_regime_target_matures_only_after_h_bars(tmp_path):
     n, result = mature_regime_signals(ledger, prices, output)
     assert n == 1
     assert result.iloc[0].actual_direction == 1
+    assert result.iloc[0].actual_log_return > 0
     assert regime_metrics(result).iloc[0].coverage == 1.0
+    assert regime_metrics(result).iloc[0].mean_signed_log_return > 0
+    assert regime_hac_inference(result).iloc[0].inference_status == "insufficient_origins_min_3"
+
+
+def test_regime_hac_aggregates_cross_section_by_origin_date():
+    from predictorchatgpt.kama_regime import regime_hac_inference
+    rows = []
+    for date, ret in [("2026-01-02", .01), ("2026-01-05", .02), ("2026-01-06", -.01)]:
+        for ticker in ("A", "B"):
+            rows.append({
+                "ticker": ticker, "category": "eq", "origin_date": date,
+                "horizon": 10, "state": 1, "actual_log_return": ret,
+                "model": "test", "model_version": "v1",
+            })
+    result = regime_hac_inference(pd.DataFrame(rows))
+    assert result.iloc[0].n_origins == 3
+    assert result.iloc[0].n_active_observations == 6
+    assert result.iloc[0].inference_status == "normal_approx_hac_descriptive"
