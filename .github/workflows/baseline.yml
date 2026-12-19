@@ -43,6 +43,8 @@ jobs:
         run: pytest
       - name: Run ETF data audit and baseline walk-forward
         run: python scripts/run_baseline.py --period max
+      - name: Screen all 19 KAMA Cloud components and reference KAMA(100)
+        run: python scripts/screen_kama_cloud_components.py
       - name: Record and evaluate KAMA regime separately
         run: python scripts/run_kama_regime.py
       - name: Record and evaluate Heikin Ashi T3 regime separately
