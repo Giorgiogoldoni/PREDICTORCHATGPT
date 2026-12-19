@@ -23,13 +23,18 @@ def normalize_adjusted_ohlcv(raw: pd.DataFrame) -> pd.DataFrame:
     return out[~out.index.duplicated(keep="last")].sort_index()
 
 
+def clean_positive_ohlc(ohlc: pd.DataFrame) -> pd.DataFrame:
+    """Keep only complete, finite, strictly positive OHLC bars; bad bars are not signals."""
+    required = ["Open", "High", "Low", "Close"]
+    if not set(required).issubset(ohlc.columns):
+        raise ValueError(f"OHLC fields required: {required}")
+    x = ohlc[required].apply(pd.to_numeric, errors="coerce").astype(float)
+    valid = np.isfinite(x).all(axis=1) & (x > 0).all(axis=1)
+    return x.loc[valid].copy()
+
+
 def heikin_ashi(ohlc: pd.DataFrame) -> pd.DataFrame:
-    required = {"Open", "High", "Low", "Close"}
-    if not required.issubset(ohlc.columns):
-        raise ValueError(f"OHLC fields required: {sorted(required)}")
-    x = ohlc[list(sorted(required))].astype(float).copy()
-    if (x[["Open", "High", "Low", "Close"]] <= 0).any().any():
-        raise ValueError("OHLC prices must be positive")
+    x = clean_positive_ohlc(ohlc)
     ha_close = (x["Open"] + x["High"] + x["Low"] + x["Close"]) / 4.0
     ha_open = pd.Series(np.nan, index=x.index, dtype=float)
     if len(x):
@@ -65,9 +70,10 @@ def tillson_t3(series: pd.Series, length: int = 5, volume_factor: float = 0.7) -
 def ha_t3_state(ohlc: pd.DataFrame, length: int = 5, volume_factor: float = 0.7,
                 slope_window: int = 5) -> int:
     """Bullish if HA close > T3 and T3 rises; bearish for the inverse; else neutral."""
-    if len(ohlc) < max(30, length + slope_window + 2):
+    x = clean_positive_ohlc(ohlc)
+    if len(x) < max(30, length + slope_window + 2):
         return 0
-    ha = heikin_ashi(ohlc)
+    ha = heikin_ashi(x)
     line = tillson_t3(ha["close"], length=length, volume_factor=volume_factor)
     if not np.isfinite(line.iloc[-1]) or not np.isfinite(line.iloc[-1-slope_window]):
         return 0
