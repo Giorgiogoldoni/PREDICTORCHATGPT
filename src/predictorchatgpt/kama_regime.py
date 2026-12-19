@@ -115,8 +115,9 @@ def mature_regime_signals(ledger_path: str | Path, prices_dir: str | Path,
         merged.to_csv(output, index=False)
     else:
         merged = old.reindex(columns=EVAL_COLUMNS)
-        if not output.exists():
-            merged.to_csv(output, index=False)
+    # Always persist the current schema, including when no targets have matured.
+    # This migrates legacy header-only evaluation files without fabricating observations.
+    merged.to_csv(output, index=False)
     return len(incoming), merged
 
 

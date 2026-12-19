@@ -58,3 +58,19 @@ def test_regime_hac_aggregates_cross_section_by_origin_date():
     assert result.iloc[0].n_origins == 3
     assert result.iloc[0].n_active_observations == 6
     assert result.iloc[0].inference_status == "normal_approx_hac_descriptive"
+
+
+def test_empty_legacy_evaluation_file_is_migrated_to_current_schema(tmp_path):
+    ledger, prices, output = tmp_path / "ledger.csv", tmp_path / "prices", tmp_path / "eval.csv"
+    prices.mkdir()
+    pd.DataFrame([{
+        "ticker": "TEST.MI", "isin": "XX", "category": "eq",
+        "origin_date": "2026-01-02", "horizon": 10, "state": 1,
+        "model": "kama_cloud_regime", "model_version": "v1",
+    }]).to_csv(ledger, index=False)
+    # Simulate an existing legacy header-only file from an earlier run.
+    output.write_text("ticker,category,origin_date,target_date,horizon,state,actual_direction,model,model_version,source_sha,run_id\\n")
+    n, result = mature_regime_signals(ledger, prices, output)
+    assert n == 0
+    assert "actual_log_return" in pd.read_csv(output).columns
+    assert result.empty
