@@ -1,54 +1,56 @@
-# Screening combinazione KAMA + Heikin Ashi/T3
+# Screening KAMA, HA-T3 e ipotesi contrarian
 
-Data audit: 19 dicembre 2026  
-Fonte prezzi: artifact ETF baseline run `50458665448`, aggiornato al 17 dicembre 2026.  
-Script riproducibile: `scripts/screen_regime_combination.py`.
+Data elaborazione: 19 dicembre 2026  
+Dati OHLC adjusted: artifact ETF baseline run `50466062981`, con prezzi fino al 17 dicembre 2026.  
+Universo: 34 ETF eleggibili (24 senza gap warning, 10 con gap ordinari), esclusi 3 in revisione qualità e 1 con storico insufficiente.  
+Script: `scripts/screen_regime_combination.py`. Risultati completi: `reports/regime_combination_screen.csv`.
 
-## Definizione del test
+## Regole testate
 
-Universo: 34 ETF con stato `downloaded` o `downloaded_with_gaps` e almeno 252 barre nel report di copertura. Sono esclusi gli strumenti bloccati per anomalie/gap gravi e quello con storico insufficiente.
+- KAMA trend: bullish se KAMA(ER=5) > KAMA(ER=10) e KAMA5 > KAMA5 cinque barre prima; bearish per le disuguaglianze inverse.
+- HA-T3 trend: bullish se HA close > Tillson T3(5, 0,70) e T3 > T3 cinque barre prima; bearish per le disuguaglianze inverse.
+- Accordo: segnale soltanto quando KAMA e HA-T3 concordano; altrimenti neutral.
+- Contrarian: inverte il segnale trend; per la combinazione inverte soltanto l'accordo non neutrale. Disaccordo e neutralità restano flat.
+- Target: segno del log-rendimento da origine a close dopo 10 o 20 barre. Esclusi percorsi con gap calendario >7 giorni, variazione giornaliera assoluta >=50% e target esattamente nullo.
 
-- KAMA: bullish se KAMA(ER=5) > KAMA(ER=10) e KAMA(ER=5) > KAMA(ER=5) di cinque barre prima; bearish per le disuguaglianze inverse.
-- HA-T3: bullish se HA close > Tillson T3(5, 0,70) e T3 è sopra il valore di cinque barre prima; bearish per le disuguaglianze inverse.
-- Combinazione: produce +1 o -1 soltanto quando KAMA e HA-T3 concordano; altrimenti neutral (0).
-- Esito: segno del log-rendimento tra origine e la chiusura dopo 10 o 20 barre valide. Sono esclusi percorsi con gap calendario >7 giorni, variazioni giornaliere assolute >=50% e rendimento finale esattamente nullo.
+Tutte le caratteristiche sono calcolate alla data di origine, senza usare il futuro. Sono state valutate 85.457 origini ETF per 10 sedute e 85.088 per 20 sedute (170.545 righe complessive). Le osservazioni sono sovrapposte e cross-correlate.
 
-Tutte le formule sono causali: ogni stato usa soltanto dati disponibili all'origine. Gli esiti sovrapposti sono mantenuti per descrivere la frequenza operativa, ma non sono osservazioni indipendenti.
+## Ultimo 20% cronologico per ETF
 
-## Risultati — campione completo
+Balanced accuracy sui soli segnali attivi; copertura indicata separatamente.
 
-| Orizzonte | Modello | Origini | Copertura | Accuratezza sui segnali attivi | Balanced accuracy attiva |
-|---|---:|---:|---:|---:|---:|
-| 10 | KAMA | 85.457 | 77,31% | 50,13% | 47,76% |
-| 10 | HA-T3 | 85.457 | 61,49% | 50,57% | 48,10% |
-| 10 | Accordo KAMA + HA-T3 | 85.457 | 47,46% | 50,29% | 47,37% |
-| 20 | KAMA | 85.088 | 77,19% | 51,02% | 48,36% |
-| 20 | HA-T3 | 85.088 | 61,47% | 51,13% | 48,18% |
-| 20 | Accordo KAMA + HA-T3 | 85.088 | 47,34% | 51,38% | 48,03% |
+| Orizzonte | Modello | Copertura | Accuratezza attiva | Balanced accuracy |
+|---|---|---:|---:|---:|
+| 10 | KAMA trend | 76,88% | 49,89% | 47,37% |
+| 10 | HA-T3 trend | 61,29% | 49,45% | 46,87% |
+| 10 | Accordo trend | 47,38% | 50,04% | 46,82% |
+| 10 | KAMA contrarian | 76,88% | 50,11% | 52,63% |
+| 10 | HA-T3 contrarian | 61,29% | 50,55% | 53,13% |
+| 10 | Accordo contrarian | 47,38% | 49,96% | 53,18% |
+| 20 | KAMA trend | 76,88% | 50,49% | 47,12% |
+| 20 | HA-T3 trend | 61,19% | 51,59% | 47,77% |
+| 20 | Accordo trend | 47,25% | 51,62% | 47,20% |
+| 20 | KAMA contrarian | 76,88% | 49,51% | 52,88% |
+| 20 | HA-T3 contrarian | 61,19% | 48,41% | 52,23% |
+| 20 | Accordo contrarian | 47,25% | 48,38% | 52,80% |
 
-## Controllo cronologico — ultimo 20% delle origini per ETF
+## Lettura
 
-| Orizzonte | Modello | Origini | Copertura | Accuratezza sui segnali attivi | Balanced accuracy attiva |
-|---|---:|---:|---:|---:|---:|
-| 10 | KAMA | 17.105 | 76,88% | 49,89% | 47,37% |
-| 10 | HA-T3 | 17.105 | 61,29% | 49,45% | 46,87% |
-| 10 | Accordo KAMA + HA-T3 | 17.105 | 47,38% | 50,04% | 46,82% |
-| 20 | KAMA | 17.031 | 76,88% | 50,49% | 47,12% |
-| 20 | HA-T3 | 17.031 | 61,19% | 51,59% | 47,77% |
-| 20 | Accordo KAMA + HA-T3 | 17.031 | 47,25% | 51,62% | 47,20% |
+Il filtro trend non mostra una balanced accuracy superiore al 50% in questo controllo cronologico. La semplice inversione dei segnali produce invece balanced accuracy fra 52,23% e 53,18% nell'ultimo 20% delle origini, sia per i filtri singoli sia per l'accordo.
 
-## Interpretazione
+È un indizio da verificare, non una scoperta validata. La balanced accuracy attiva misura il bilanciamento fra sensibilità rialzista e ribassista; non equivale a rendimento, precisione dei singoli segnali, né accuratezza economica dopo costi. Nell'ultimo periodo, la directional accuracy dell'accordo contrarian è 49,96% a 10 sedute e 48,38% a 20 sedute: il dato non autorizza a definirlo un predictor affidabile.
 
-La regola di accordo non migliora in modo convincente i due filtri singoli. Riduce la copertura da circa 61–77% a circa 47%, senza aumentare la balanced accuracy. Nel periodo cronologicamente più recente la combinazione resta sostanzialmente allineata ai singoli filtri, non li supera in modo stabile.
+L'inversione è stata individuata dopo aver esaminato lo stesso campione storico. Non è quindi un holdout indipendente; le origini si sovrappongono, i ticker sono correlati, non è stata applicata inferenza panel/HAC o correzione per test multipli. Non si può escludere un effetto di selezione post-hoc.
 
-La balanced accuracy attiva è calcolata sui soli segnali non neutrali, coerentemente con il valutatore prospettico corrente; perciò va sempre letta insieme alla copertura. Lo script salva anche la balanced accuracy sull'intero campione, dove i neutrali contano come mancata classificazione.
+## Decisione sperimentale
 
-Questa è una ricognizione storica descrittiva, non un test prospettico intatto: gli orizzonti si sovrappongono, i ticker sono correlati e non è stata applicata inferenza HAC/panel né correzione per test multipli. Non dimostra un vantaggio predittivo e non autorizza segnali operativi.
+Ho congelato una nuova ipotesi prospettica, separata dai modelli KAMA e HA-T3 esistenti:
 
-## Correzione di copertura individuata
+- modello: `kama_ha_contrarian_agreement`;
+- se KAMA e HA-T3 concordano bullish, registra bearish;
+- se concordano bearish, registra bullish;
+- se sono discordi o neutrali, registra neutral;
+- orizzonti separati: 10 e 20 sedute;
+- fingerprint e ledger dedicati, senza sovrascrivere le serie precedenti.
 
-L'audit del runner ha individuato un difetto concreto: i due script prospettici cercavano i file prezzi e archiviavano i segnali usando il ticker corto del registro (es. `MWEQ`), mentre i file e il report di copertura usano il simbolo Yahoo risolto (es. `MWEQ.MI`). Il confronto con l'insieme di simboli eleggibili escludeva quindi ETF validi quando i due codici non coincidevano.
-
-I runner KAMA e HA-T3 ora usano `resolve_yahoo_symbol(ticker, listing_venue)` sia per il controllo di eleggibilità sia per il percorso del file e il ticker archiviato. È stato aggiunto un test unitario per Borsa Italiana, Xetra, Euronext Paris e ticker già suffissati.
-
-Le righe storiche già archiviate non vengono riscritte. Il successivo workflow aggiungerà le nuove osservazioni mancanti con simbolo Yahoo coerente. La correzione di copertura è separata dai risultati dello screening e non cambia le regole dei due indicatori.
+Il nuovo modello viene registrato e valutato in modo prospettico tramite il workflow ETF baseline. La versione resta sperimentale e non entra nei segnali operativi finché non raggiunge il campione prospettico stabilito dal protocollo generale (almeno 100 origini maturate per orizzonte e osservazione almeno fino al 30/06/2027).
