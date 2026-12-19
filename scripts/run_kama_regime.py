@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import pandas as pd
 
-from predictorchatgpt.kama_regime import latest_regime_signals, append_regime_ledger, mature_regime_signals, regime_metrics
+from predictorchatgpt.kama_regime import latest_regime_signals, append_regime_ledger, mature_regime_signals, regime_metrics, regime_hac_inference
 from predictorchatgpt.engine import resolve_yahoo_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,9 @@ def main():
     matured, evaluations = mature_regime_signals(LEDGER, DATA, EVALUATIONS)
     metrics = regime_metrics(evaluations)
     metrics.to_csv(ROOT / "reports/kama_regime_prospective_metrics.csv", index=False)
+    regime_hac_inference(evaluations).to_csv(
+        ROOT / "reports/kama_regime_hac_inference.csv", index=False
+    )
     print(f"KAMA regime signals archived: {appended}; matured evaluations: {matured}; total: {len(evaluations)}")
     print(metrics.to_string(index=False))
 
