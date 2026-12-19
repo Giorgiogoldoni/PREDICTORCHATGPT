@@ -22,7 +22,7 @@ def analyze_ticker(path: Path) -> pd.DataFrame:
     lines = pd.DataFrame({p: kama(close, er_window=p) for p in PERIODS})
     # Cloud width is the percentage distance between the upper and lower KAMA envelopes.
     width = np.log(lines.max(axis=1) / lines.min(axis=1))
-    # A local expansion peak is confirmed only on the first subsequent contraction.
+    reference = kama(close, er_window=100)\n    # A local expansion peak is confirmed only on the first subsequent contraction.
     # This avoids using future observations to timestamp the actionable event.
     peak = (width.shift(1) > width.shift(2)) & (width.shift(1) >= width)
     contracting = width < width.shift(1)
