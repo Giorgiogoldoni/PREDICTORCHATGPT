@@ -43,18 +43,18 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <header>
 <div class="eyebrow">Independent research laboratory</div>
 <h1>PREDICTORCHATGPT</h1>
-<p class="lead">Laboratorio indipendente per la ricerca e la validazione di modelli predittivi sugli ETF. Obiettivo: stimare i rendimenti a 10 e 20 sedute future, con confronti fuori campione e controlli anti-leakage.</p>
-<div class="meta"><span class="pill status">Run tecnico: SUCCESS</span><span class="pill">Gate qualità in revisione</span><span class="pill">Ultimo run dati: 14 dicembre 2026</span><span class="pill">Orizzonti: 10 / 20 sedute</span><span class="pill">Universo: 38 ETF</span></div>
+<p class="lead">Laboratorio indipendente per la ricerca e la validazione di modelli predittivi sugli ETF. Obiettivo: stimare i rendimenti a 5, 10 e 20 sedute future, con confronti fuori campione e controlli anti-leakage.</p>
+<div class="meta"><span class="pill status">Run tecnico #146: SUCCESS</span><span class="pill">Controlli tecnici superati</span><span class="pill">Ultimo run: 19 dicembre 2026</span><span class="pill">Orizzonti: 5 / 10 / 20 sedute</span><span class="pill">Universo analizzato: 34 ETF</span></div>
 </header>
 
 <section>
 <h2>Stato del laboratorio</h2>
 <div class="grid">
-<div class="card"><div class="kpi">38</div><div class="small">ETF scaricati nel run 49357410949</div></div>
-<div class="card"><div class="kpi">6</div><div class="small">Baseline statistiche e tecniche nel test iniziale</div></div>
+<div class="card"><div class="kpi">34</div><div class="small">ETF analizzati nel run 50501836913</div></div>
+<div class="card"><div class="kpi">8</div><div class="small">Modelli confrontati con la baseline zero</div></div>
 <div class="card"><div class="kpi warn">Non validate</div><div class="small">Metriche esplorative, da ricalcolare con gate graduato</div></div>
 </div>
-<p class="small">Il run 49357410949 ha completato test, audit e walk-forward. L’analisi dell’artifact ha mostrato che i gap ordinari >7 giorni non devono escludere automaticamente un ETF: il gate viene graduato e il report sarà ricalcolato. Il successo tecnico non equivale a validazione predittiva.</p>
+<p class="small">Il run #146 (50501836913) ha completato test, audit dati, walk-forward, screening delle 19 componenti KAMA Cloud, analisi di esaurimento della nuvola e registrazione dei ledger. Le previsioni sono generate e archiviate a 5, 10 e 20 sedute. Il successo tecnico non equivale a validazione predittiva.</p>
 </section>
 
 <section>
@@ -67,7 +67,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <h2>Qualità dei dati: verifica prioritaria</h2>
 <div class="note"><strong>Attenzione:</strong> sono emerse anomalie di prezzo, tra cui un salto di circa 100 volte su SPEQ.MI nell'aprile 2025, da verificare rispetto a dati del provider ed eventi societari. Le metriche attuali non sono da considerare definitive.</div>
 <ul>
-<li>Nel run più recente: 38 serie scaricate; 2 salti anomali su SPEQ.MI; NDIA.MI ha 147 barre e un gap pluriennale. IWQU.MI, IEQU.MI e MCEU.PA ora vengono scaricati correttamente.</li>
+<li>Nel run #146 sono stati analizzati 34 ETF. I controlli qualità e il walk-forward sono terminati correttamente; i ticker esclusi per qualità insufficiente o anomalie restano fuori dalle metriche utilizzabili.</li>
 <li>Il controllo ora distingue salti >=50% tra date ravvicinate da lacune storiche superiori a 7 giorni; entrambi bloccano temporaneamente l'ETF dalle metriche.</li>
 <li>Il punteggio direzionale della baseline zero è ora N/A; sono aggiunti balanced accuracy, copertura direzionale e skill rispetto alla baseline zero.<br>Le previsioni giornaliere hanno target sovrapposti: servono campioni non sovrapposti o inferenza HAC/Newey-West.</li>
 <li>Holdout finale congelato, test anti-leakage estesi e correzione per multiple testing ancora da completare.</li>
@@ -89,7 +89,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <section>
 <h2>Documentazione e risultati</h2>
 <div class="links">
-<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/actions"><strong>Run baseline 10/20 · GitHub Actions</strong><span>Workflow completo e archivio risultati</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/actions/runs/50501836913"><strong>Run baseline 5/10/20 · GitHub Actions</strong><span>Workflow completo e archivio risultati</span></a>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/VALIDATION_PROTOCOL.md"><strong>Protocollo di validazione</strong><span>Regole metodologiche e criteri di promozione</span></a>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/BASELINE_ENGINE.md"><strong>Motore baseline</strong><span>Modelli, metriche, esecuzione e limiti</span></a>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/UNIVERSE.md"><strong>Universo ETF</strong><span>Perimetro e classificazione degli strumenti</span></a>
@@ -97,7 +97,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT"><strong>Codice sorgente</strong><span>Repository pubblico PREDICTORCHATGPT</span></a>
 </div>
 </section>
-<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 15 dicembre 2026. Risultati quantitativi esplorativi; nessun modello validato.</footer>
+<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 19 dicembre 2026. Risultati quantitativi esplorativi; nessun modello validato.</footer>
 </div>
 </body>
 </html>
