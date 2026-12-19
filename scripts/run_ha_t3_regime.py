@@ -6,6 +6,7 @@ import pandas as pd
 
 from predictorchatgpt.ha_t3_regime import latest_ha_t3_signals, archive_and_evaluate
 from predictorchatgpt.kama_regime import EVAL_COLUMNS
+from predictorchatgpt.engine import resolve_yahoo_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY, DATA = ROOT / "data/universe_registry.csv", ROOT / "data/prices"
@@ -21,8 +22,8 @@ def main():
         eligible = set(coverage.loc[coverage["status"].isin(["downloaded", "downloaded_with_gaps"]), "yahoo_symbol"].astype(str))
     rows = []
     for _, item in registry.iterrows():
-        ticker = str(item["ticker"])
-        if eligible is not None and ticker not in eligible:
+        ticker = resolve_yahoo_symbol(item.get("ticker", ""), item.get("listing_venue", ""))
+        if not ticker or (eligible is not None and ticker not in eligible):
             continue
         path = DATA / (ticker.replace(".", "_") + ".csv")
         if not path.exists():
