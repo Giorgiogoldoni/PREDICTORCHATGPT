@@ -30,7 +30,7 @@ Il registro immutabile archivia la prima previsione per ETF/data/orizzonte/model
 ## Screening KAMA5 / KAMA Cloud
 Test riproducibile con `python scripts/screen_kama_candidates.py`. Le varianti KAMA5 slope e KAMA Cloud gap, anche con shrinkage 50%, non hanno battuto il benchmark zero. [Rapporto storico](docs/KAMA5_CLOUD_SCREEN_2026-12-18.md).
 
-### Esperimento prospettico separato: KAMA regime
+### Esperimento separato: KAMA Cloud 50/50 a tranche\nLa nuova ipotesi acquista il 50% alla prima contrazione della nuvola rossa e completa al cambio verde; vende il 50% alla prima contrazione della nuvola verde e chiude al cambio rosso. Non ha un orizzonte fisso ed è separata dai modelli esistenti. Specifiche congelate prima del backtest: [protocollo KAMA Cloud 50/50](docs/KAMA_CLOUD_STAGED_50_50_PROTOCOL.md). È un esperimento di ricerca, non un segnale operativo.\n\n### Esperimento prospettico separato: KAMA regime
 Il filtro bullish/bearish/neutral viene registrato e valutato separatamente dalle previsioni quantitative, per non confondere uno stato direzionale con un rendimento atteso. Per l'esperimento contrarian KAMA + HA-T3, il registro include ora 5 sedute (orizzonte principale), oltre a 10 e 20 sedute. I file sono `archive/kama_regime_ledger.csv` e `archive/kama_regime_evaluations.csv`; le metriche sono `reports/kama_regime_prospective_metrics.csv`. Regola e criteri di valutazione sono congelati in [protocollo KAMA regime](docs/KAMA_REGIME_PROSPECTIVE_PROTOCOL.md). Nessun uso operativo prima del 30/06/2027 e di almeno 100 origini maturate per orizzonte.
 
 ### Esperimento prospettico contrarian KAMA + HA-T3
