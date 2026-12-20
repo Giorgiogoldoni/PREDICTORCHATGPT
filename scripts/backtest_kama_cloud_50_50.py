@@ -245,7 +245,7 @@ def main() -> None:
         f.write("This is an exploratory historical test, not prospective validation.\n\n")
         f.write(f"- Eligible ETF files: {len(paths)}\n- ETF results: {staged_df.ticker.nunique() if not staged_df.empty else 0}\n")
         f.write("- Cloud contraction: first close after a local maximum in the log-width of KAMA(5..95).\n")
-        f.write("- Colour: existing frozen KAMA5/KAMA10 regime (spread and five-session KAMA5 slope).\n\n")
+        f.write("- Colour: 19-component KAMA breadth; GREEN when at least 60% of valid 5-session slopes are positive, RED when at least 60% are negative; at least 15 valid components required.\n\n")
         f.write("## Equal-weight ETF comparison\n\n")
         if comparison_df.empty:
             f.write("No comparable ETF results were produced.\n")
@@ -255,7 +255,7 @@ def main() -> None:
         f.write("## Interpretation limits\n\n")
         f.write("The test uses the same historical data to define and assess the hypothesis; ")
         f.write("it is not out-of-sample. The execution model captures next-open to same-day-close ")
-        f.write("returns and does not model overnight exposure between close and next open. ")
+        f.write("returns and models close-to-next-open exposure at the old position, then next-open-to-close exposure at the new position. ")
         f.write("The equal-weight ETF mean is descriptive, not a portfolio backtest. ")
         f.write("No strategy promotion is justified without a frozen prospective test.\n")
     print(f"Eligible histories: {len(paths)}; staged ETF results: {staged_df.ticker.nunique() if not staged_df.empty else 0}")
