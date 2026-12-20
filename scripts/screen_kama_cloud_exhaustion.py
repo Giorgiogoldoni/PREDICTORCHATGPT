@@ -82,7 +82,9 @@ def analyze_ticker(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
         wp, vp = width_pct.iloc[event_i], vol_pct.iloc[event_i]
         if d == 0 or pd.isna(wp) or pd.isna(vp):
             continue
-        lo, hi = max(260, event_i - MATCH_WINDOW), min(len(close) - 20, event_i + MATCH_WINDOW + 1)
+        # Strictly historical controls only: a control must precede the event.
+        # This prevents future-date matching from leaking information into a live decision.
+        lo, hi = max(260, event_i - MATCH_WINDOW), event_i - CONTROL_EVENT_BUFFER
         candidates = []
         for j in range(lo, hi):
             if j in used_controls or j in event_set or abs(j - event_i) <= CONTROL_EVENT_BUFFER:
