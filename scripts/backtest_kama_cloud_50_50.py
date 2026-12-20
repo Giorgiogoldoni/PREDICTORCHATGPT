@@ -110,12 +110,13 @@ def simulate(signals: pd.DataFrame, ticker: str, cost_bps: float = 10) -> tuple[
             })
             position = target
 
-        # Mark-to-market from today's close to next close; next-open fill is
-        # applied only to the next session's close-to-close return approximation.
-        # We use next-open-to-next-close for the fill day, then close-to-close later.
+        # Mark the old position from close t to next open, then the new
+        # position from next open to next close. This respects next-open fills.
+        prior_close = float(row["close"])
         next_close = float(signals.iloc[i + 1]["close"])
-        day_return = next_close / fill_price - 1.0
-        gross = position * day_return
+        overnight = (fill_price / prior_close - 1.0) * old_position
+        intraday = (next_close / fill_price - 1.0) * position
+        gross = (1.0 + overnight) * (1.0 + intraday) - 1.0
         turnover_cost = sum(e["cost_fraction_of_nav"] for e in events if e["execution_date"] == fill_date)
         daily.append({
             "ticker": ticker, "date": fill_date, "position": position,
@@ -164,7 +165,10 @@ def simulate_colour_only(signals: pd.DataFrame, ticker: str, cost_bps: float = 1
         cost = traded * cost_rate
         position = target
         nxt = signals.iloc[i + 1]
-        daily_returns.append(position * (float(nxt.close) / float(nxt.open) - 1) - cost)
+        prior_close = float(row.close)
+        overnight = position * (float(nxt.open) / prior_close - 1)
+        intraday = target * (float(nxt.close) / float(nxt.open) - 1)
+        daily_returns.append((1 + overnight) * (1 + intraday) - 1 - cost)
         positions.append(position)
         turnover += traded
     if not daily_returns:
@@ -245,7 +249,7 @@ def main() -> None:
         if comparison_df.empty:
             f.write("No comparable ETF results were produced.\n")
         else:
-            f.write(comparison_df.to_markdown(index=False, floatfmt=".4f"))
+            f.write(comparison_df.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
             f.write("\n\n")
         f.write("## Interpretation limits\n\n")
         f.write("The test uses the same historical data to define and assess the hypothesis; ")
