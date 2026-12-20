@@ -13,8 +13,9 @@ from predictorchatgpt.ha_t3_regime import latest_ha_t3_signals
 from predictorchatgpt.candles import clean_positive_ohlc
 
 MODEL = "kama_ha_contrarian_agreement"
+HORIZONS = (5, 10, 20)  # 5 sessions is the primary decision horizon.
 MODEL_VERSION = hashlib.sha256(
-    b"kama5_gt_kama10_slope5_and_ha_close_gt_t3_len5_vf0.7_slope5_inverse_v1"
+    b"kama5_gt_kama10_slope5_and_ha_close_gt_t3_len5_vf0.7_slope5_inverse_v2_horizons_5_10_20"
 ).hexdigest()
 
 
@@ -64,7 +65,7 @@ def latest_contrarian_signals(
             "run_id": run_id,
             "captured_at_utc": stamp,
         }
-        for horizon in (10, 20)
+        for horizon in HORIZONS
     ]
 
 
