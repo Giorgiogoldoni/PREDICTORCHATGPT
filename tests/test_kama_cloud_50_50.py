@@ -1,7 +1,14 @@
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
-from scripts.backtest_kama_cloud_50_50 import build_signals, simulate
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "backtest_kama_cloud_50_50.py"
+SPEC = importlib.util.spec_from_file_location("backtest_kama_cloud_50_50", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+build_signals, simulate = MODULE.build_signals, MODULE.simulate
 
 
 def test_strategy_executes_two_tranches_and_has_no_fixed_horizon():
