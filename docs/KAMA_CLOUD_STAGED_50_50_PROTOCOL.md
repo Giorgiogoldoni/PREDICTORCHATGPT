@@ -12,7 +12,7 @@ A contraction of the cloud after a local width maximum can provide an earlier, p
 - Cloud components: the 19 KAMAs already used by the project, periods 5, 10, ..., 95.
 - Cloud width at close t: `log(max(KAMA_5...KAMA_95) / min(KAMA_5...KAMA_95))`.
 - A contraction event is the first close after a one-bar local width maximum: width[t-1] > width[t-2] and width[t] < width[t-1]. This is evaluated at the close; no future bar is used.
-- Cloud colour uses the project's existing, frozen `kama_cloud_regime` convention: GREEN when KAMA(5) > KAMA(10) and KAMA(5) is above its value five sessions earlier; RED when both inequalities are reversed; otherwise NEUTRAL.
+- Cloud colour uses the project's existing 19-component breadth regime: calculate each component's five-session log slope; GREEN when at least 60% of the 19 components are rising; RED when at least 60% are falling; otherwise NEUTRAL. Require at least 15 valid component slopes.
 - A contraction trigger is actionable only if the colour at that close is RED for entry or GREEN for exit.
 - Each contraction trigger can fire only once per colour phase. It rearms only after the colour changes. This prevents repeated 50% orders during a prolonged narrowing phase.
 - Signals are calculated after the close and executed at the next available session's open. No same-close fills.
