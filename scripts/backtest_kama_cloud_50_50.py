@@ -156,6 +156,7 @@ def simulate_colour_only(signals: pd.DataFrame, ticker: str, cost_bps: float = 1
     cost_rate = cost_bps / 10_000
     for i in range(2, len(signals) - 1):
         row = signals.iloc[i]
+        old_position = position
         target = position
         if bool(row["transition_green"]):
             target = 1.0
@@ -166,7 +167,7 @@ def simulate_colour_only(signals: pd.DataFrame, ticker: str, cost_bps: float = 1
         position = target
         nxt = signals.iloc[i + 1]
         prior_close = float(row.close)
-        overnight = position * (float(nxt.open) / prior_close - 1)
+        overnight = old_position * (float(nxt.open) / prior_close - 1)
         intraday = target * (float(nxt.close) / float(nxt.open) - 1)
         daily_returns.append((1 + overnight) * (1 + intraday) - 1 - cost)
         positions.append(position)
