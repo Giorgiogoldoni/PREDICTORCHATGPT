@@ -43,6 +43,8 @@ jobs:
         run: pytest
       - name: Run ETF data audit and baseline walk-forward
         run: python scripts/run_baseline.py --period max
+      - name: Backtest KAMA Cloud staged 50/50 strategy
+        run: python scripts/backtest_kama_cloud_50_50.py
       - name: Screen all 19 KAMA Cloud components and reference KAMA(100)
         run: python scripts/screen_kama_cloud_components.py
       - name: Test KAMA Cloud maximum expansion and first contraction
@@ -74,6 +76,7 @@ jobs:
           name: predictor-baseline-5-10-20-${{ github.run_id }}
           path: |
             reports/*.csv
+            reports/*.md
             data/prices/*.csv
             archive/*.csv
           if-no-files-found: error
