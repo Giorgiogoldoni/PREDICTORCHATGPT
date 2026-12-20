@@ -75,6 +75,9 @@ def analyze_ticker(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     used_controls: set[int] = set()
     event_set = set(event_indices)
     for event_i in event_indices:
+        # Require a complete 20-session forward window for every matched pair.
+        if event_i + max(HORIZONS) >= len(close):
+            continue
         d = int(direction.iloc[event_i])
         wp, vp = width_pct.iloc[event_i], vol_pct.iloc[event_i]
         if d == 0 or pd.isna(wp) or pd.isna(vp):
