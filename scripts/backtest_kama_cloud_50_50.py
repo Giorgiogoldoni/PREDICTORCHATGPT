@@ -42,14 +42,14 @@ def build_signals(frame: pd.DataFrame) -> pd.DataFrame:
         (width < width.shift(1)) &
         width.notna() & width.shift(1).notna() & width.shift(2).notna()
     )
-    fast, slow = kama(close, er_window=5), kama(close, er_window=10)
-    fast_rising = fast > fast.shift(5)
-    fast_falling = fast < fast.shift(5)
-    green = (fast > slow) & fast_rising
-    red = (fast < slow) & fast_falling
+    # Match the project's 19-component KAMA Cloud regime: at least 60%
+    # of valid component KAMAs must agree on their 5-session slope.
+    component_slopes = np.log(cloud / cloud.shift(5))
+    breadth = np.sign(component_slopes).mean(axis=1, skipna=True)
+    valid_components = component_slopes.notna().sum(axis=1) >= 15
     colour = pd.Series(0, index=x.index, dtype=int)
-    colour.loc[green] = 1
-    colour.loc[red] = -1
+    colour.loc[valid_components & (breadth >= 0.60)] = 1
+    colour.loc[valid_components & (breadth <= -0.60)] = -1
     transition_green = (colour == 1) & (colour.shift(1) != 1)
     transition_red = (colour == -1) & (colour.shift(1) != -1)
     return pd.DataFrame({
