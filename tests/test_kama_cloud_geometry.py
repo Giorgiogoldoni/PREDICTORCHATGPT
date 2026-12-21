@@ -28,7 +28,10 @@ def test_geometry_is_causal_and_has_slope_acceleration_and_width():
     changed.iloc[-1, changed.columns.get_loc("Close")] *= 1.25
     changed.iloc[-1, changed.columns.get_loc("Open")] *= 1.25
     altered = MODULE.cloud_geometry(changed)
-    pd.testing.assert_frame_equal(base.iloc[:-1], altered.iloc[:-1])
+    # Signal geometry at t must not depend on prices after t. Forward labels are intentionally allowed to change when the final close changes.
+    causal_cols = [c for c in base.columns if not c.startswith("forward_return_")]
+    pd.testing.assert_frame_equal(base[causal_cols].iloc[:-1], altered[causal_cols].iloc[:-1])
+    assert base["forward_return_5"].iloc[-6] != altered["forward_return_5"].iloc[-6]
 
 
 def test_metrics_compare_feature_with_forward_return():
