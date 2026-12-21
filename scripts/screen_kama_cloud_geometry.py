@@ -90,7 +90,7 @@ def _metrics(group: pd.DataFrame, feature: str, target: str) -> dict:
     if len(z) < 30:
         return {"n": len(z), "spearman": np.nan, "directional_accuracy": np.nan,
                 "top_minus_bottom_quintile": np.nan, "feature_positive_mean_return": np.nan}
-    corr = z[feature].corr(z[target], method="spearman")
+    corr = z[feature].rank(method="average").corr(z[target].rank(method="average"))
     pred_sign = np.sign(z[feature])
     actual_sign = np.sign(z[target])
     covered = pred_sign != 0
