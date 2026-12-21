@@ -140,7 +140,12 @@ def main() -> None:
     for ticker, g in data.groupby("ticker"):
         g = g.sort_values("date").reset_index(drop=True)
         split = int(len(g) * 0.70)
-        for sample, part in (("calibration_70pct", g.iloc[:split]), ("holdout_30pct", g.iloc[split:])):
+        max_h = max(HORIZONS)
+        # Exclude boundary observations whose forward labels would cross into
+        # the other chronological partition.
+        calibration = g.iloc[:max(split - max_h, 0)]
+        holdout = g.iloc[split:max(len(g) - max_h, split)]
+        for sample, part in (("calibration_70pct", calibration), ("holdout_30pct", holdout)):
             for feature in feature_cols:
                 if feature not in part:
                     continue
