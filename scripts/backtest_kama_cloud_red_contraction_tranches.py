@@ -110,7 +110,9 @@ def simulate(signals: pd.DataFrame, ticker: str, tranches: int):
 
         overnight = old * (fill_price / float(row.close) - 1)
         intraday = position * (float(fill.close) / fill_price - 1)
-        returns.append((1 + overnight) * (1 + intraday) - 1)
+        # Portfolio return is the weighted sum of the two legs. Multiplying
+        # (1 + overnight) by (1 + intraday) incorrectly creates a cross-term.
+        returns.append(overnight + intraday)
         positions.append(position)
 
     if not returns:
@@ -170,7 +172,14 @@ def main():
         f.write("- two_25: 25% on first narrowing close, 25% on next narrowing close(s).\n")
         f.write("- three_equal: three equal tranches totalling 50%, each on a narrowing close.\n\n")
         f.write("## Equal-weight ETF summary (descriptive, in-sample)\n\n")
-        f.write(summary.to_string(index=False, float_format=lambda x: f"{x:.4%}") if not summary.empty else "No results.")
+        if summary.empty:
+            f.write("No results.")
+        else:
+            display = summary.copy()
+            for col in ("mean_cagr", "median_cagr", "mean_total_return", "mean_max_drawdown", "mean_exposure"):
+                display[col] = display[col].map(lambda x: f"{x:.2%}")
+            display["mean_transactions"] = display["mean_transactions"].map(lambda x: f"{x:.1f}")
+            f.write(display.to_string(index=False))
         f.write("\n\n## Limits\n\n")
         f.write("These are descriptive full-history ETF averages, not an out-of-sample portfolio test. ")
         f.write("Different exposure and timing can change CAGR and drawdown. No transaction costs are included, ")
