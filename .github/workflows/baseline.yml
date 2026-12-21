@@ -47,6 +47,8 @@ jobs:
         run: python scripts/backtest_kama_cloud_50_50.py
       - name: Screen KAMA Cloud slope, acceleration and width dynamics
         run: python scripts/screen_kama_cloud_geometry.py
+      - name: Compare one, two and three tranches during RED Cloud contraction (cost-free)
+        run: python scripts/backtest_kama_cloud_red_contraction_tranches.py
       - name: Screen all 19 KAMA Cloud components and reference KAMA(100)
         run: python scripts/screen_kama_cloud_components.py
       - name: Test KAMA Cloud maximum expansion and first contraction
