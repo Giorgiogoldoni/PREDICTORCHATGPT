@@ -49,6 +49,8 @@ jobs:
         run: python scripts/screen_kama_cloud_geometry.py
       - name: Compare one, two and three tranches during RED Cloud contraction (cost-free)
         run: python scripts/backtest_kama_cloud_red_contraction_tranches.py
+      - name: Build current KAMA Cloud dashboard for all eligible ETFs
+        run: python scripts/build_kama_cloud_dashboard.py
       - name: Screen all 19 KAMA Cloud components and reference KAMA(100)
         run: python scripts/screen_kama_cloud_components.py
       - name: Test KAMA Cloud maximum expansion and first contraction
@@ -63,7 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add archive/*.csv
+          git add archive/*.csv dashboard/*.json
           if ! git diff --cached --quiet; then
             git commit -m "Archive prospective ETF forecasts and KAMA regime"
             # Other scheduled/manual runs or documentation commits may advance main
