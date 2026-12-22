@@ -59,3 +59,9 @@ Il download baseline conserva ora OHLCV adjusted (`auto_adjust=True`) e il contr
 
 ---
 Aggiornamento: 2026-12-18.
+
+
+## Modello sperimentale: KAMA CLOUD ELASTIC 2.0
+
+La variante di riferimento per l'ingresso è `two_25`: 25% al primo restringimento della nuvola rossa, 25% al successivo restringimento in fase rossa e 50% al cambio verde. L'espansione della nuvola mette in pausa la seconda tranche; il cambio verde completa la posizione al 100%. Le varianti a una e tre tranche restano benchmark comparativi. Le uscite non sono ancora congelate e non sono promosse. Il workflow baseline esegue già il confronto e pubblica il ledger degli eventi e le metriche come artifact. [Protocollo KAMA CLOUD ELASTIC 2.0](docs/KAMA_CLOUD_ELASTIC_2_0.md).
+
