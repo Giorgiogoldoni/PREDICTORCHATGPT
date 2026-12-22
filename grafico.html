@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff">
+<title>PREDICTORCHATGPT · Grafico KAMA Cloud</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#17212b;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:72px}
+.top{padding:14px 16px}.back{display:inline-block;color:#2457c5;text-decoration:none;border:1px solid #d8dee8;border-radius:7px;padding:7px 11px}
+h1{font-size:22px;margin:12px 0 2px}.muted{color:#647282;font-size:12px}.price{font-size:24px;font-weight:750;margin-top:8px}
+.panel{margin:0 12px 14px;padding:13px;border:1px solid #e4e9ef;border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{background:#f7f9fc;border-radius:8px;padding:9px;min-width:0}.stat b{display:block;font-size:16px;overflow-wrap:anywhere}.stat span{font-size:11px;color:#647282}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.controls label{display:flex;align-items:center;gap:6px;font-size:13px}
+#chart{width:100%;height:430px;display:block;touch-action:pan-y}.legend{display:flex;flex-wrap:wrap;gap:13px;font-size:12px;color:#536273;margin-top:7px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.nav{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d8dee8;z-index:5}.nav a{font-weight:650;color:#344054;text-decoration:none;margin-right:18px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:360px}.top{padding:12px}}
+</style></head><body>
+<div class="top"><a class="back" href="index.html#kama-cloud-elastic-dashboard">← Elenco ETF</a><h1 id="title">Caricamento…</h1><div class="muted" id="subtitle">KAMA CLOUD ELASTIC 2.0 · ultime 180 sedute</div><div class="price" id="last"></div></div>
+<div class="panel"><div class="stats">
+<div class="stat"><span>REGIME NUVOLE</span><b id="regime">—</b></div><div class="stat"><span>FASE</span><b id="phase">—</b></div><div class="stat"><span>LARGHEZZA</span><b id="width">—</b></div><div class="stat"><span>PENDENZA</span><b id="slope">—</b></div><div class="stat"><span>VELOCITÀ</span><b id="velocity">—</b></div><div class="stat"><span>TRANCHE TEORICHE</span><b id="allocation">—</b></div>
+</div></div>
+<div class="panel"><div class="controls"><label><input type="checkbox" id="priceToggle" checked> Prezzo</label><label><input type="checkbox" id="cloudToggle" checked> Nuvola KAMA</label><label><input type="checkbox" id="widthToggle"> Larghezza nuvola</label></div>
+<canvas id="chart" role="img" aria-label="Grafico storico prezzo e nuvola KAMA"></canvas>
+<div class="legend"><span><i class="sw" style="background:#17212b"></i>Prezzo adjusted</span><span><i class="sw" style="background:#16794b"></i>Nuvola verde</span><span><i class="sw" style="background:#b42318"></i>Nuvola rossa</span><span><i class="sw" style="background:#98a2b3"></i>Neutrale</span></div>
+<div class="muted" id="period"></div></div>
+<div class="panel"><b>Come leggere il grafico</b><p class="muted">La linea nera rappresenta il prezzo adjusted. La fascia colorata rappresenta l'intervallo tra bordo superiore e inferiore della nuvola KAMA: verde, rossa o neutra in base al regime. La linea non costituisce un segnale autonomo di acquisto o vendita. Le tranche sono una ricostruzione teorica del ciclo, non una posizione reale.</p></div>
+<nav class="nav"><a href="index.html#kama-cloud-elastic-dashboard">Pannello ETF</a><a href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/KAMA_CLOUD_ELASTIC_2_0.md">Regole metodo</a></nav>
+<script>
+(async function(){
+ const ticker=new URLSearchParams(location.search).get("t")||"", $=id=>document.getElementById(id);
+ const fmt=(v,n=4)=>v==null?"n/d":Number(v).toFixed(n), pct=v=>v==null?"n/d":(Number(v)*100).toFixed(2)+"%";
+ try{
+  const res=await fetch("dashboard/kama_cloud_current.json?v="+Date.now(),{cache:"no-store"});if(!res.ok)throw Error("Dati non disponibili");
+  const data=await res.json(),a=data.items.find(x=>x.ticker===ticker);if(!a)throw Error("Ticker non trovato nel pannello");
+  document.title="PREDICTORCHATGPT · "+a.ticker;$("title").textContent=a.ticker;
+  $("subtitle").textContent="KAMA CLOUD ELASTIC 2.0 · aggiornamento "+new Date(data.updated_at).toLocaleString("it-IT");
+  $("last").textContent=fmt(a.close,2)+" · "+a.last_date;$("regime").textContent=a.colour_label;$("phase").textContent=a.phase;
+  $("width").textContent=fmt(a.width,5);$("slope").textContent=pct(a.slope);$("velocity").textContent=fmt(a.velocity,6);$("allocation").textContent=a.entry_state;
+  const pts=a.chart||[];if(pts.length<2)throw Error("Storico insufficiente");
+  $("period").textContent="Periodo visualizzato: "+pts[0][0]+" — "+pts[pts.length-1][0]+" · "+pts.length+" sedute";
+  const canvas=$("chart"),ctx=canvas.getContext("2d");
+  function draw(){
+   const w=canvas.clientWidth||600,h=canvas.clientHeight||430,dpr=window.devicePixelRatio||1;
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+   const showP=$("priceToggle").checked,showC=$("cloudToggle").checked,showW=$("widthToggle").checked;
+   const values=pts.flatMap(p=>[showP?p[1]:null,showC?p[2]:null,showC?p[3]:null]).filter(v=>v!=null&&Number.isFinite(v));
+   let lo=Math.min(...values),hi=Math.max(...values);if(showW){lo=Math.min(lo,...pts.map(p=>p[5]));hi=Math.max(hi,...pts.map(p=>p[5]))}
+   const span=(hi-lo)||1,pad={l:54,r:14,t:18,b:34},iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+   const X=i=>pad.l+i*iw/(pts.length-1),Y=v=>pad.t+(hi-v)*ih/span;
+   ctx.font="11px system-ui";ctx.lineWidth=1;ctx.strokeStyle="#e8edf2";ctx.fillStyle="#647282";
+   for(let k=0;k<=4;k++){const v=lo+span*k/4,y=Y(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(v.toFixed(2),4,y+4)}
+   if(showC){
+    let s=0;while(s<pts.length){let c=pts[s][4],e=s+1;while(e<pts.length&&pts[e][4]===c)e++;
+     ctx.beginPath();for(let i=s;i<e;i++)ctx.lineTo(X(i),Y(pts[i][2]));for(let i=e-1;i>=s;i--)ctx.lineTo(X(i),Y(pts[i][3]));ctx.closePath();
+     ctx.fillStyle=c===1?"rgba(22,121,75,.22)":c===-1?"rgba(180,35,24,.20)":"rgba(120,130,145,.18)";ctx.fill();s=e;
+    }
+    for(const k of [2,3]){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(i),Y(p[k])):ctx.moveTo(X(i),Y(p[k])));ctx.strokeStyle=k===2?"rgba(22,121,75,.65)":"rgba(180,35,24,.65)";ctx.lineWidth=1;ctx.stroke()}
+   }
+   if(showP){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(i),Y(p[1])):ctx.moveTo(X(i),Y(p[1])));ctx.strokeStyle="#17212b";ctx.lineWidth=2;ctx.stroke()}
+   if(showW){const base=h-pad.b;ctx.beginPath();pts.forEach((p,i)=>{const y=base-(p[5]-Math.min(...pts.map(q=>q[5])))/(Math.max(...pts.map(q=>q[5]))-Math.min(...pts.map(q=>q[5]))||1)*ih*.25;i?ctx.lineTo(X(i),y):ctx.moveTo(X(i),y)});ctx.strokeStyle="#2457c5";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([])}
+   ctx.fillStyle="#647282";ctx.textAlign="left";ctx.fillText(pts[0][0],pad.l,h-9);ctx.textAlign="right";ctx.fillText(pts[pts.length-1][0],w-pad.r,h-9);ctx.textAlign="left";
+   const p=pts[pts.length-1];ctx.beginPath();ctx.arc(X(pts.length-1),Y(p[1]),4,0,Math.PI*2);ctx.fillStyle="#17212b";ctx.fill();
+  }
+  ["priceToggle","cloudToggle","widthToggle"].forEach(id=>$(id).addEventListener("change",draw));
+  if("ResizeObserver"in window)new ResizeObserver(draw).observe(canvas);else window.addEventListener("resize",draw);draw();
+ }catch(e){$("title").textContent="Grafico non disponibile";$("subtitle").textContent=e.message}
+})();
+</script></body></html>
