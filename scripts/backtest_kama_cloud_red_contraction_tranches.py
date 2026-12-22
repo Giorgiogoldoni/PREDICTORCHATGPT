@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Cost-free comparison of staged entries during a RED KAMA Cloud contraction.
+"""KAMA CLOUD ELASTIC 2.0: cost-free comparison of staged RED Cloud entries.
 
 The first 50% allocation is deployed as 1, 2 or 3 equal tranches. A tranche
 is triggered only on a confirmed narrowing close; expansion pauses deployment.
@@ -162,14 +162,14 @@ def main():
                     mean_transactions=("transactions", "mean")))
     summary.to_csv(reports / "kama_cloud_red_contraction_tranches_summary.csv", index=False)
     with (reports / "KAMA_CLOUD_RED_CONTRACTION_TRANCHES.md").open("w") as f:
-        f.write("# RED KAMA Cloud contraction: staged-entry comparison\n\n")
+        f.write("# KAMA CLOUD ELASTIC 2.0 — staged-entry comparison\n\n")
         f.write("Cost-free exploratory comparison. Signals are formed at close and executed at next open. ")
         f.write("All variants share identical colour rules and exits; only deployment of the first 50% differs. ")
         f.write("The second 50% is added on GREEN confirmation. If width expands, remaining red-phase tranches pause; ")
         f.write("they resume only on a later narrowing close while the cloud remains RED. GREEN confirmation supersedes ")
         f.write("any unfilled red-phase tranches and takes the position to 100%.\n\n")
         f.write("- single_50: all 50% on first confirmed red contraction.\n")
-        f.write("- two_25: 25% on first narrowing close, 25% on next narrowing close(s).\n")
+        f.write("- two_25 (KAMA CLOUD ELASTIC 2.0): 25% on first narrowing close, 25% on next narrowing close(s).\n")
         f.write("- three_equal: three equal tranches totalling 50%, each on a narrowing close.\n\n")
         f.write("## Equal-weight ETF summary (descriptive, in-sample)\n\n")
         if summary.empty:
