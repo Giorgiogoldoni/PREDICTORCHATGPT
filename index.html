@@ -42,7 +42,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 .kce-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 .kce-controls input{padding:10px 12px;border:1px solid var(--line);border-radius:9px;min-width:220px;font:inherit}
 .kce-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-.kce-table{min-width:920px}
+.kce-table{min-width:0;table-layout:auto}.kce-table th,.kce-table td{padding:9px 7px}.kce-table td{vertical-align:middle}.kce-table td:nth-child(1){white-space:nowrap}.kce-table td:nth-child(5){white-space:nowrap}
 .kce-table tr[data-colour="1"] td:nth-child(3){color:var(--green);font-weight:750}
 .kce-table tr[data-colour="-1"] td:nth-child(3){color:var(--red);font-weight:750}
 .kce-table tr[data-colour="0"] td:nth-child(3){color:var(--amber);font-weight:750}
@@ -53,7 +53,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 .kce-chart-title strong{font-size:1rem}
 .kce-legend{font-size:.78rem;color:var(--muted)}
 .kce-status{font-size:.82rem;color:var(--muted)}
-@media(max-width:700px){.kce-charts{grid-template-columns:1fr}.kce-chart-card canvas{height:200px}}
+@media(max-width:700px){.kce-table{font-size:.78rem}.kce-table th,.kce-table td{padding:8px 5px}.kce-table th:nth-child(3),.kce-table td:nth-child(3){display:none}}
 
 </style>
 </head>
@@ -115,7 +115,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 </div>
 <div class="note"><strong>Uscite ancora sperimentali:</strong> il cambio al rosso è mostrato come evento di regime, ma restringimento verde, pendenza e velocità non sono ancora una regola di vendita approvata. Le tranche indicate sono una ricostruzione teorica del ciclo, non la posizione reale del portafoglio. Nessun BUY/SELL operativo.</div>
 <div class="kce-controls"><input id="kce-filter" type="search" placeholder="Filtra ticker o fase…" aria-label="Filtra ETF"><span class="small" id="kce-updated">Caricamento dati…</span></div>
-<div class="kce-table-wrap"><table class="kce-table"><thead><tr><th>ETF</th><th>Ultima seduta</th><th>Nuvola</th><th>Fase</th><th>Larghezza</th><th>Δ larghezza 5g</th><th>Pendenza</th><th>Velocità</th><th>Tranche teoriche</th></tr></thead><tbody id="kce-rows"><tr><td colspan="9">Caricamento dei dati…</td></tr></tbody></table></div>
+<div class="kce-table-wrap"><table class="kce-table"><thead><tr><th>ETF</th><th>Regime / fase</th><th>Larghezza</th><th>Pendenza / velocità</th><th>Tranche</th></tr></thead><tbody id="kce-rows"><tr><td colspan="5">Caricamento dei dati…</td></tr></tbody></table></div>
 <p class="small" style="margin-top:14px"><strong>Apri il grafico:</strong> tocca il ticker di un ETF nella prima colonna. Si apre la scheda individuale con prezzo, nuvola KAMA, regime e stato delle tranche, come in BIGCHATGPT.</p>
 </section>
 
@@ -147,7 +147,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 
 <script>
 (async function(){
- const body=document.getElementById('kce-rows'), charts=document.getElementById('kce-charts'), filter=document.getElementById('kce-filter');
+ const body=document.getElementById('kce-rows'), filter=document.getElementById('kce-filter');
  let items=[];
  const fmt=(v,d=4)=>v==null?'n/d':Number(v).toFixed(d);
  const pct=v=>v==null?'n/d':(Number(v)*100).toFixed(2)+'%';
@@ -176,16 +176,15 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
  function render(){
   const q=filter.value.trim().toLowerCase();
   const shown=items.filter(a=>(a.ticker+' '+a.phase+' '+a.colour_label).toLowerCase().includes(q));
-  body.innerHTML=shown.map(a=>'<tr data-colour="'+a.colour+'"><td><a class="kce-ticker" href="grafico.html?t='+encodeURIComponent(a.ticker)+'" aria-label="Apri grafico '+a.ticker+'"><strong>'+a.ticker+'</strong></a></td><td>'+a.last_date+'</td><td>'+a.colour_label+'</td><td>'+a.phase+'</td><td>'+fmt(a.width,5)+'</td><td>'+fmt(a.width_change_5d,5)+'</td><td>'+pct(a.slope)+'</td><td>'+fmt(a.velocity,6)+'</td><td>'+a.entry_state+'</td></tr>').join('')||'<tr><td colspan="9">Nessun ETF corrispondente.</td></tr>';
-  charts.innerHTML='';
+  body.innerHTML=shown.map(a=>'<tr data-colour="'+a.colour+'"><td><a class="kce-ticker" href="grafico.html?t='+encodeURIComponent(a.ticker)+'" aria-label="Apri grafico '+a.ticker+'"><strong>'+a.ticker+'</strong></a><div class="small">'+a.last_date+'</div></td><td><strong>'+a.colour_label+'</strong><div class="small">'+a.phase+'</div></td><td>'+fmt(a.width,5)+'<div class="small">Δ5g '+fmt(a.width_change_5d,5)+'</div></td><td>'+pct(a.slope)+'<div class="small">Vel. '+fmt(a.velocity,6)+'</div></td><td>'+a.entry_state+'</td></tr>').join('')||'<tr><td colspan="5">Nessun ETF corrispondente.</td></tr>';
  }
  try{
   const res=await fetch('dashboard/kama_cloud_current.json?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('Dati non ancora pubblicati');
   const data=await res.json();items=data.items||[];
   document.getElementById('kce-updated').textContent=items.length+' ETF · aggiornamento '+new Date(data.updated_at).toLocaleString('it-IT')+' · '+data.method_note;
   render();filter.addEventListener('input',render);
- }catch(e){body.innerHTML='<tr><td colspan="9">Dati KAMA Cloud non ancora disponibili. Il workflow di aggiornamento deve completare il calcolo.</td></tr>';document.getElementById('kce-updated').textContent=e.message;}
+ }catch(e){body.innerHTML='<tr><td colspan="5">Dati KAMA Cloud non ancora disponibili. Il workflow di aggiornamento deve completare il calcolo.</td></tr>';document.getElementById('kce-updated').textContent=e.message;}
 })();
 </script>
-\n</body>
+</body>
 </html>
