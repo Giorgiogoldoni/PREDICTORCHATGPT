@@ -1,4 +1,14 @@
 # PREDICTORCHATGPT
+
+## KAMA CLOUD ELASTIC 2.0 — pannello e metodo
+
+**[Apri il pannello aggiornato con la tabella degli ETF e i grafici individuali](https://giorgiogoldoni.github.io/PREDICTORCHATGPT/#kama-cloud-elastic-dashboard)**
+
+**[Leggi il protocollo completo](docs/KAMA_CLOUD_ELASTIC_2_0.md)**
+
+Il pannello riporta per ogni ETF eleggibile: regime della nuvola (verde/rossa/neutra), fase di restringimento, larghezza e variazione, pendenza, velocità, tranche teoriche e grafico prezzo + nuvola KAMA. I dati sono generati dal workflow dopo il controllo qualità delle serie adjusted. La tranche teorica non è una posizione personale. Le uscite sono ancora sperimentali e non vengono pubblicati segnali operativi BUY/SELL.
+
+
 ### ETF Forecasting Research Laboratory
 
 Laboratorio indipendente per studiare e validare previsioni quantitative su ETF. Il progetto non produce segnali operativi e non alimenta altri repository.
