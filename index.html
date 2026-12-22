@@ -101,6 +101,26 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/KAMA_CLOUD_ELASTIC_2_0.md"><strong>Protocollo KAMA CLOUD ELASTIC 2.0</strong><span>Regole d'ingresso, uscite da validare e criteri di promozione</span></a>
 </section>
 
+
+<section id="kama-cloud-elastic-dashboard">
+<h2>KAMA CLOUD ELASTIC 2.0 · pannello ETF</h2>
+<div class="kce-method">
+<strong>Regole del metodo</strong>
+<ol>
+<li><strong>25%</strong> al primo restringimento confermato della nuvola rossa.</li>
+<li><strong>25%</strong> al restringimento successivo mentre la nuvola resta rossa. Se si allarga, la tranche attende.</li>
+<li><strong>50%</strong> al passaggio confermato al verde: posizione teorica completa.</li>
+</ol>
+<div class="small">Nuvola composta da 19 KAMA (5–95). Verde/rosso richiede almeno il 60% delle pendenze a 5 sedute concordi e almeno 15 componenti valide. Segnale al close, esecuzione teorica alla seduta successiva.</div>
+</div>
+<div class="note"><strong>Uscite ancora sperimentali:</strong> il cambio al rosso è mostrato come evento di regime, ma restringimento verde, pendenza e velocità non sono ancora una regola di vendita approvata. Le tranche indicate sono una ricostruzione teorica del ciclo, non la posizione reale del portafoglio. Nessun BUY/SELL operativo.</div>
+<div class="kce-controls"><input id="kce-filter" type="search" placeholder="Filtra ticker o fase…" aria-label="Filtra ETF"><span class="small" id="kce-updated">Caricamento dati…</span></div>
+<div class="kce-table-wrap"><table class="kce-table"><thead><tr><th>ETF</th><th>Ultima seduta</th><th>Nuvola</th><th>Fase</th><th>Larghezza</th><th>Δ larghezza 5g</th><th>Pendenza</th><th>Velocità</th><th>Tranche teoriche</th></tr></thead><tbody id="kce-rows"><tr><td colspan="9">Caricamento dei dati…</td></tr></tbody></table></div>
+<h3 style="margin-top:24px">Grafici individuali · prezzo e nuvola KAMA</h3>
+<p class="small">Ultime 180 sedute disponibili: linea nera = prezzo adjusted; area verde/rossa/grigia = ampiezza della nuvola KAMA secondo il regime giornaliero.</p>
+<div class="kce-charts" id="kce-charts"></div>
+</section>
+
 <section>
 <h2>Prossime attività</h2>
 <div class="grid">
