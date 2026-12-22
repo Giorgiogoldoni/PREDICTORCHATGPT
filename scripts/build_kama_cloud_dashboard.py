@@ -36,8 +36,7 @@ def cloud_frame(frame: pd.DataFrame) -> pd.DataFrame:
     width_delta = width.diff()
     first_narrow = ((width.shift(1) > width.shift(2)) & (width < width.shift(1))).fillna(False)
     narrowing = (width < width.shift(1)).fillna(False)
-    slope = np.log(top / top.shift(5)) - np.log(bottom / bottom.shift(5))
-    slope = slope / 2.0
+    slope = (np.log(top / top.shift(5)) + np.log(bottom / bottom.shift(5))) / 2.0
     velocity = slope.diff(5)
     green_transition = ((colour == 1) & (colour.shift(1) != 1)).fillna(False)
     red_transition = ((colour == -1) & (colour.shift(1) != -1)).fillna(False)
