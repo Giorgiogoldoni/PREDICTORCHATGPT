@@ -15,11 +15,11 @@ def test_elastic_two_tranche_entry_pauses_on_expansion_and_completes_on_green():
         "open": [100.0] * 9,
         "close": [100.0] * 9,
         "width": [0.20, 0.19, 0.18, 0.19, 0.17, 0.16, 0.15, 0.14, 0.13],
-        "colour": [-1, -1, -1, -1, -1, 1, 1, 1, -1],
+        "colour": [-1, -1, -1, -1, -1, 1, 1, -1, -1],
         "first_narrow": [False, False, True, False, True, False, True, False, False],
         "narrowing": [False, False, True, False, True, True, True, True, True],
         "green_transition": [False, False, False, False, False, True, False, False, False],
-        "red_transition": [False, False, False, False, False, False, False, False, True],
+        "red_transition": [False, False, False, False, False, False, False, True, False],
     }, index=dates)
 
     stats, events = MODULE.simulate(signals, "TEST", 2)
