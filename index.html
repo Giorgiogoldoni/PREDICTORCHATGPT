@@ -47,7 +47,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 .kce-table tr[data-colour="-1"] td:nth-child(3){color:var(--red);font-weight:750}
 .kce-table tr[data-colour="0"] td:nth-child(3){color:var(--amber);font-weight:750}
 .kce-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
-.kce-chart-card{border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+.kce-chart-card{border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}.kce-ticker{font-weight:750;color:#2457c5;text-decoration:underline;text-underline-offset:3px}.kce-ticker:active{color:#123b91}
 .kce-chart-card canvas{display:block;width:100%;height:220px}
 .kce-chart-title{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .kce-chart-title strong{font-size:1rem}
@@ -116,9 +116,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <div class="note"><strong>Uscite ancora sperimentali:</strong> il cambio al rosso è mostrato come evento di regime, ma restringimento verde, pendenza e velocità non sono ancora una regola di vendita approvata. Le tranche indicate sono una ricostruzione teorica del ciclo, non la posizione reale del portafoglio. Nessun BUY/SELL operativo.</div>
 <div class="kce-controls"><input id="kce-filter" type="search" placeholder="Filtra ticker o fase…" aria-label="Filtra ETF"><span class="small" id="kce-updated">Caricamento dati…</span></div>
 <div class="kce-table-wrap"><table class="kce-table"><thead><tr><th>ETF</th><th>Ultima seduta</th><th>Nuvola</th><th>Fase</th><th>Larghezza</th><th>Δ larghezza 5g</th><th>Pendenza</th><th>Velocità</th><th>Tranche teoriche</th></tr></thead><tbody id="kce-rows"><tr><td colspan="9">Caricamento dei dati…</td></tr></tbody></table></div>
-<h3 style="margin-top:24px">Grafici individuali · prezzo e nuvola KAMA</h3>
-<p class="small">Ultime 180 sedute disponibili: linea nera = prezzo adjusted; area verde/rossa/grigia = ampiezza della nuvola KAMA secondo il regime giornaliero.</p>
-<div class="kce-charts" id="kce-charts"></div>
+<p class="small" style="margin-top:14px"><strong>Apri il grafico:</strong> tocca il ticker di un ETF nella prima colonna. Si apre la scheda individuale con prezzo, nuvola KAMA, regime e stato delle tranche, come in BIGCHATGPT.</p>
 </section>
 
 <section>
@@ -178,9 +176,8 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
  function render(){
   const q=filter.value.trim().toLowerCase();
   const shown=items.filter(a=>(a.ticker+' '+a.phase+' '+a.colour_label).toLowerCase().includes(q));
-  body.innerHTML=shown.map(a=>'<tr data-colour="'+a.colour+'"><td><strong>'+a.ticker+'</strong></td><td>'+a.last_date+'</td><td>'+a.colour_label+'</td><td>'+a.phase+'</td><td>'+fmt(a.width,5)+'</td><td>'+fmt(a.width_change_5d,5)+'</td><td>'+pct(a.slope)+'</td><td>'+fmt(a.velocity,6)+'</td><td>'+a.entry_state+'</td></tr>').join('')||'<tr><td colspan="9">Nessun ETF corrispondente.</td></tr>';
+  body.innerHTML=shown.map(a=>'<tr data-colour="'+a.colour+'"><td><a class="kce-ticker" href="grafico.html?t='+encodeURIComponent(a.ticker)+'" aria-label="Apri grafico '+a.ticker+'"><strong>'+a.ticker+'</strong></a></td><td>'+a.last_date+'</td><td>'+a.colour_label+'</td><td>'+a.phase+'</td><td>'+fmt(a.width,5)+'</td><td>'+fmt(a.width_change_5d,5)+'</td><td>'+pct(a.slope)+'</td><td>'+fmt(a.velocity,6)+'</td><td>'+a.entry_state+'</td></tr>').join('')||'<tr><td colspan="9">Nessun ETF corrispondente.</td></tr>';
   charts.innerHTML='';
-  shown.forEach((a,i)=>{const card=document.createElement('article');card.className='kce-chart-card';const id='kce-chart-'+i;card.innerHTML='<div class="kce-chart-title"><strong>'+a.ticker+'</strong><span class="kce-legend">'+a.colour_label+' · '+a.last_date+'</span></div><div class="kce-status">'+a.phase+' · larghezza '+fmt(a.width,5)+' · tranche '+a.entry_state+'</div><canvas id="'+id+'" role="img" aria-label="Grafico prezzo e nuvola KAMA '+a.ticker+'"></canvas>';charts.appendChild(card);draw(card.querySelector('canvas'),a.chart);});
  }
  try{
   const res=await fetch('dashboard/kama_cloud_current.json?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('Dati non ancora pubblicati');
