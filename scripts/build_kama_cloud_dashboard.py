@@ -49,8 +49,10 @@ def cloud_frame(frame: pd.DataFrame) -> pd.DataFrame:
         c = int(colour.iloc[i])
         if bool(red_transition.iloc[i]):
             red_tranches = 0
-        elif c == -1 and bool(first_narrow.iloc[i]) and red_tranches < 2:
-            red_tranches += 1
+        elif c == -1 and red_tranches == 0 and bool(first_narrow.iloc[i]):
+            red_tranches = 1
+        elif c == -1 and red_tranches == 1 and bool(narrowing.iloc[i]):
+            red_tranches = 2
         if bool(green_transition.iloc[i]):
             red_tranches = 2
             theoretical.iloc[i] = 1.0
