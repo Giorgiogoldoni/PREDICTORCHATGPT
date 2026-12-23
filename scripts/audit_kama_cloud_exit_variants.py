@@ -131,7 +131,7 @@ def simulate(signals: pd.DataFrame, ticker: str, variant: str) -> tuple[dict, pd
 
         overnight = old * (fill_price / float(row.close) - 1.0)
         intraday = position * (float(fill.close) / fill_price - 1.0)
-        period_return = overnight + intraday
+        period_return = (1.0 + overnight) * (1.0 + intraday) - 1.0
         nav *= 1.0 + period_return
         daily.append({
             "ticker": ticker, "variant": variant, "date": dates[i + 1],
@@ -197,6 +197,7 @@ def run_sample(frame: pd.DataFrame, ticker: str, sample: str) -> tuple[list[dict
     signals = build_signals(frame)
     if signals.empty:
         return [], [], []
+    frame = frame.reindex(signals.index).copy()
     if sample == "holdout_30pct":
         split = int(len(signals) * .70)
         signals = signals.iloc[split:].copy()
