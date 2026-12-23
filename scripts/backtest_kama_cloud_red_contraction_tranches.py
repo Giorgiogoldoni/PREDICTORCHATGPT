@@ -70,12 +70,14 @@ def simulate(signals: pd.DataFrame, ticker: str, tranches: int):
         colour = int(row.colour)
 
         if bool(row.green_transition):
-            # Green confirms the second half. Any unfilled red-phase tranches
-            # are superseded; target is the full 100% allocation.
+            # Green adds the SECOND 50% sleeve to whatever was actually
+            # accumulated during the red-contraction phase. Do not silently
+            # top up unfilled red tranches: if only 25% was deployed in red,
+            # green confirmation takes the position to 75%, not 100%.
             phase_active = False
             tranche_count = tranches
             contraction_sell_used = False
-            target, reason = 1.0, "green_confirmation_to_100"
+            target, reason = min(1.0, position + 0.5), "green_confirmation_add_50"
         elif bool(row.red_transition):
             phase_active = False
             tranche_count = 0
