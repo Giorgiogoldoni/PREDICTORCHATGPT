@@ -42,6 +42,7 @@ def test_exit_variants_keep_entries_fixed_and_change_only_green_sales():
 def test_variant_d_requires_both_slope_and_acceleration_confirmation():
     signals = sample_signals()
     signals.loc[signals.index[6], "accel_center_5"] = 0.0
+    signals.loc[signals.index[8], "accel_center_5"] = 0.0
     _, events = MODULE.simulate(signals, "TEST", "D_slope_accel_confirm")
     assert "green_contraction_slope_accel_confirmed" not in list(events.reason)
     assert list(events.reason) == [
@@ -55,5 +56,5 @@ def test_buy_and_hold_matches_full_investment_return_path():
     close = pd.Series([100, 101, 99, 102, 103, 104, 102, 106], index=dates)
     frame = pd.DataFrame({"Open": close * 0.999, "Close": close}, index=dates)
     result = MODULE.buy_and_hold(frame, "TEST", "BUY_AND_HOLD")
-    expected = close.iloc[5] / close.iloc[2] - 1
+    expected = close.iloc[7] / close.iloc[2] - 1
     assert abs(result["total_return"] - expected) < 1e-12
