@@ -11,7 +11,7 @@ from predictorchatgpt.data_quality import eligible_price_paths
 
 PERIODS = tuple(range(5, 100, 5))
 MIN_BARS = 260
-EXIT_VARIANTS = ("A_sell_50pp", "B_sell_25pp_twice", "C_red_only", "D_slope_accel_confirm")
+EXIT_VARIANTS = ("A_sell_50pp", "B_sell_25pp_twice", "C_red_only", "D_slope_accel_confirm", "E_current_production")
 
 
 def build_signals(frame: pd.DataFrame) -> pd.DataFrame:
@@ -108,6 +108,10 @@ def simulate(signals: pd.DataFrame, ticker: str, variant: str) -> tuple[dict, pd
                 elif variant == "B_sell_25pp_twice" and green_contractions_sold < 2:
                     target = max(0.0, position - .25)
                     reason = "green_contraction_sell_25pp"
+                    green_contractions_sold += 1
+                elif (variant == "E_current_production" and green_contractions_sold < 1 and position >= 1.0):
+                    target = max(0.0, position - .50)
+                    reason = "production_green_contraction_sell_50pp_at_full_position"
                     green_contractions_sold += 1
                 elif (variant == "D_slope_accel_confirm" and green_contractions_sold < 1
                       and pd.notna(row.slope_center_5) and pd.notna(row.accel_center_5)
@@ -267,7 +271,7 @@ def main() -> None:
         f.write("- A_sell_50pp: sell 50 percentage points of portfolio allocation at the first confirmed green contraction.\n")
         f.write("- B_sell_25pp_twice: sell 25 percentage points at each of up to two distinct confirmed green contractions.\n")
         f.write("- C_red_only: no partial green sale; exit the remaining position only on red confirmation.\n")
-        f.write("- D_slope_accel_confirm: sell 50 percentage points at the first green contraction only when 5-session cloud-centre slope <= 0 and its 5-session acceleration < 0.\n\n")
+        f.write("- D_slope_accel_confirm: sell 50 percentage points at the first green contraction only when 5-session cloud-centre slope <= 0 and its 5-session acceleration < 0.\n- E_current_production: reproduce the current production exit: sell 50 percentage points only when position is at least 100%, once per green phase.\n\n")
         f.write("A green contraction is the first narrowing close after a local width peak, as already used by the project. ")
         f.write("The two 25pp sales are capped at the position actually held. No transaction costs or slippage are included. ")
         f.write("A completed trade is a flat-to-flat investment episode; an episode still open at sample end is excluded from trade win/loss counts.\n\n")
