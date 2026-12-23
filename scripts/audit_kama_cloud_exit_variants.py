@@ -131,7 +131,7 @@ def simulate(signals: pd.DataFrame, ticker: str, variant: str) -> tuple[dict, pd
 
         overnight = old * (fill_price / float(row.close) - 1.0)
         intraday = position * (float(fill.close) / fill_price - 1.0)
-        period_return = (1.0 + overnight) * (1.0 + intraday) - 1.0
+        period_return = overnight + intraday
         nav *= 1.0 + period_return
         daily.append({
             "ticker": ticker, "variant": variant, "date": dates[i + 1],
