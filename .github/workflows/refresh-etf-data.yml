@@ -1,0 +1,93 @@
+name: Aggiornamento ETF e KAMA Cloud (2 volte al giorno)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions usa UTC: 06:30 e 22:30 UTC ogni giorno.
+    # In Italia corrispondono alle 07:30/23:30 in inverno e 08:30/00:30 in estate.
+    - cron: "30 6 * * *"
+    - cron: "30 22 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: predictor-etf-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+
+      - name: Run data quality and refresh adjusted prices for all ETFs
+        run: python scripts/run_baseline.py --period max
+
+      - name: Rebuild KAMA Cloud dashboard from refreshed prices
+        run: python scripts/build_kama_cloud_dashboard.py
+
+      - name: Check that the refresh produced usable ETF data
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          coverage = Path("reports/data_coverage.csv")
+          if not coverage.exists():
+              raise SystemExit("Manca reports/data_coverage.csv")
+          df = pd.read_csv(coverage)
+          usable = df[df["status"].isin([
+              "downloaded", "downloaded_with_gaps", "data_quality_review",
+              "insufficient_history"
+          ])]
+          if len(df) < 30 or len(usable) < 25:
+              raise SystemExit(
+                  f"Copertura insufficiente: {len(usable)} ETF utilizzabili su {len(df)}"
+              )
+          dates = pd.to_datetime(usable["last_date"], errors="coerce").dropna()
+          if dates.empty:
+              raise SystemExit("Nessuna data prezzo valida nel report di copertura")
+          print(f"ETF con dati: {len(usable)}/{len(df)} | ultima seduta: {dates.max().date()}")
+          dashboard = Path("dashboard/kama_cloud_current.json")
+          if not dashboard.exists():
+              raise SystemExit("Dashboard KAMA Cloud non generata")
+          PY
+
+      - name: Commit refreshed prices and dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices/*.csv reports/data_coverage.csv dashboard/kama_cloud_current.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh ETF prices and KAMA Cloud dashboard"
+            git pull --rebase origin main
+            git push
+          else
+            echo "Nessuna variazione nei dati o nella dashboard"
+          fi
+
+      - name: Upload refresh report
+        uses: actions/upload-artifact@v4
+        with:
+          name: predictor-etf-refresh-${{ github.run_id }}
+          path: |
+            reports/data_coverage.csv
+            dashboard/kama_cloud_current.json
+          if-no-files-found: error
+          retention-days: 30
