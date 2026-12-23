@@ -42,7 +42,7 @@ Il confronto riproducibile delle entrate è eseguito da `scripts/backtest_kama_c
 
 ## Audit separato delle uscite
 
-Lo script `scripts/audit_kama_cloud_exit_variants.py` confronta quattro uscite mantenendo invariato il motore d'ingresso ELASTIC 2.0:
+Lo script `scripts/audit_kama_cloud_exit_variants.py` confronta cinque uscite mantenendo invariato il motore d'ingresso ELASTIC 2.0:
 
 - **A_sell_50pp:** vendita di 50 punti percentuali di allocazione al primo restringimento verde confermato.
 - **B_sell_25pp_twice:** due vendite distinte da 25 punti percentuali, ciascuna al successivo restringimento verde confermato; le vendite non possono superare la posizione detenuta.
