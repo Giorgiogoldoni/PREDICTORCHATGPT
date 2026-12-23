@@ -88,3 +88,12 @@ def test_max_drawdown_includes_initial_cash_peak():
     signals.loc[signals.index[3], "close"] = 90.0
     stats, _ = MODULE.simulate(signals, "TEST", "C_red_only")
     assert stats["max_drawdown"] <= -0.0249
+
+
+def test_current_production_exit_only_sells_at_full_position():
+    signals = sample_signals()
+    signals.loc[signals.index[3], "narrowing"] = False
+    stats, events = MODULE.simulate(signals, "TEST", "E_current_production")
+    assert list(events.new_position) == [0.25, 0.75, 0.0]
+    assert "production_green_contraction_sell_50pp_at_full_position" not in list(events.reason)
+    assert stats["transactions"] == 3
