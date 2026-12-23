@@ -81,3 +81,10 @@ def test_entry_signal_engine_is_identical_to_production_elastic_20():
     audit_signals = MODULE.build_signals(frame)
     for column in ("width", "colour", "first_narrow", "narrowing", "green_transition", "red_transition"):
         pd.testing.assert_series_equal(production_signals[column], audit_signals[column], check_names=False)
+
+
+def test_max_drawdown_includes_initial_cash_peak():
+    signals = sample_signals()
+    signals.loc[signals.index[3], "close"] = 90.0
+    stats, _ = MODULE.simulate(signals, "TEST", "C_red_only")
+    assert stats["max_drawdown"] <= -0.0249
