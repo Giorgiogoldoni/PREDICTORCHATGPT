@@ -58,3 +58,26 @@ def test_buy_and_hold_matches_full_investment_return_path():
     result = MODULE.buy_and_hold(frame, "TEST", "BUY_AND_HOLD")
     expected = close.iloc[7] / close.iloc[2] - 1
     assert abs(result["total_return"] - expected) < 1e-12
+
+
+def test_entry_signal_engine_is_identical_to_production_elastic_20():
+    import importlib.util
+    import numpy as np
+
+    production_path = Path(__file__).resolve().parents[1] / "scripts" / "backtest_kama_cloud_red_contraction_tranches.py"
+    production_spec = importlib.util.spec_from_file_location("production_elastic_20", production_path)
+    production = importlib.util.module_from_spec(production_spec)
+    production_spec.loader.exec_module(production)
+
+    dates = pd.bdate_range("2020-01-01", periods=400)
+    close = pd.Series(100 * np.exp(np.cumsum(np.sin(np.arange(400) / 17) * 0.002 + 0.0002)), index=dates)
+    frame = pd.DataFrame({
+        "Open": close * 0.999,
+        "High": close * 1.01,
+        "Low": close * 0.99,
+        "Close": close,
+    }, index=dates)
+    production_signals = production.build_signals(frame)
+    audit_signals = MODULE.build_signals(frame)
+    for column in ("width", "colour", "first_narrow", "narrowing", "green_transition", "red_transition"):
+        pd.testing.assert_series_equal(production_signals[column], audit_signals[column], check_names=False)
