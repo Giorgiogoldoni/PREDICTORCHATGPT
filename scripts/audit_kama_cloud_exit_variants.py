@@ -273,15 +273,15 @@ def main() -> None:
         f.write("A completed trade is a flat-to-flat investment episode; an episode still open at sample end is excluded from trade win/loss counts.\n\n")
         f.write("## Strategy summary\n\n")
         f.write(summary.to_string(index=False, float_format=lambda x: f"{x:.4f}") + "\n\n")
-        f.write("## Best and worst ETFs on the chronological holdout\\n\\n")
+        f.write("## Best and worst ETFs on the chronological holdout\n\n")
         holdout = strategy_df[strategy_df["sample"] == "holdout_30pct"]
         for variant in EXIT_VARIANTS:
             ranked = holdout[holdout["variant"] == variant].sort_values("cagr", ascending=False)
-            f.write(f"### {variant}\\n\\n")
+            f.write(f"### {variant}\n\n")
             if not ranked.empty:
                 cols = ["ticker", "cagr", "total_return", "max_drawdown", "exposure", "transactions", "completed_trades", "winning_trades", "losing_trades"]
-                f.write("Best 5:\\n\\n" + ranked[cols].head(5).to_string(index=False, float_format=lambda x: f"{x:.4f}") + "\\n\\n")
-                f.write("Worst 5:\\n\\n" + ranked[cols].tail(5).sort_values("cagr").to_string(index=False, float_format=lambda x: f"{x:.4f}") + "\\n\\n")
+                f.write("Best 5:\n\n" + ranked[cols].head(5).to_string(index=False, float_format=lambda x: f"{x:.4f}") + "\n\n")
+                f.write("Worst 5:\n\n" + ranked[cols].tail(5).sort_values("cagr").to_string(index=False, float_format=lambda x: f"{x:.4f}") + "\n\n")
         f.write("## Buy & hold benchmark\n\n")
         f.write(bh_summary.to_string(index=False, float_format=lambda x: f"{x:.4f}") + "\n\n")
         f.write("## Interpretation limits\n\n")
