@@ -39,3 +39,16 @@ La regola di uscita **non è ancora approvata**. Il restringimento verde non dev
 Il confronto riproducibile delle entrate è eseguito da `scripts/backtest_kama_cloud_red_contraction_tranches.py`. Il workflow baseline lo esegue e archivia i CSV e il rapporto Markdown come artifact GitHub Actions. La variante da seguire come KAMA CLOUD ELASTIC 2.0 è `two_25`; `single_50` e `three_equal` restano controlli comparativi.
 
 **Nota:** i risultati storici sono esplorativi, cost-free e descrittivi; non costituiscono validazione fuori campione né una raccomandazione d'investimento.
+
+## Audit separato delle uscite
+
+Lo script `scripts/audit_kama_cloud_exit_variants.py` confronta quattro uscite mantenendo invariato il motore d'ingresso ELASTIC 2.0:
+
+- **A_sell_50pp:** vendita di 50 punti percentuali di allocazione al primo restringimento verde confermato.
+- **B_sell_25pp_twice:** due vendite distinte da 25 punti percentuali, ciascuna al successivo restringimento verde confermato; le vendite non possono superare la posizione detenuta.
+- **C_red_only:** nessuna vendita parziale verde; uscita soltanto alla conferma rossa.
+- **D_slope_accel_confirm:** vendita di 50 punti percentuali al primo restringimento verde solo se la pendenza del centro della nuvola su 5 sedute è non positiva e la sua accelerazione su 5 sedute è negativa.
+
+Le quattro varianti sono confrontate su storico completo e su holdout cronologico finale del 30%, con simulazione dell'holdout ripartita da liquidità e indicatori riscaldati sullo storico precedente. I segnali sono calcolati alla chiusura e negoziati all'apertura successiva. Il benchmark Buy & Hold usa le stesse date. Il test è cost-free e descrittivo; le operazioni ancora aperte alla fine del campione non entrano nel conteggio delle operazioni vinte/perse.
+
+Il workflow baseline archivia come artifact i file `KAMA_CLOUD_EXIT_AUDIT.md`, `kama_cloud_exit_audit_by_etf.csv`, `kama_cloud_exit_audit_buy_hold.csv`, `kama_cloud_exit_audit_events.csv` e i riepiloghi. Nessuna variante viene promossa automaticamente: l'uscita resta sperimentale fino alla lettura dei risultati e alla verifica prospettica.
