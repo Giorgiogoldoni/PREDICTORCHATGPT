@@ -1,0 +1,59 @@
+import importlib.util
+from pathlib import Path
+
+import pandas as pd
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "audit_kama_cloud_exit_variants.py"
+SPEC = importlib.util.spec_from_file_location("kama_cloud_exit_audit", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def sample_signals():
+    dates = pd.bdate_range("2026-01-01", periods=12)
+    return pd.DataFrame({
+        "open": [100.0] * 12,
+        "close": [100.0] * 12,
+        "width": [0.20] * 12,
+        "colour": [-1, -1, -1, -1, 1, 1, 1, 1, 1, -1, -1, -1],
+        "first_narrow": [False, False, True, False, False, False, True, False, True, False, False, False],
+        "narrowing": [False, False, True, True, False, False, True, False, True, False, False, False],
+        "green_transition": [False, False, False, False, True, False, False, False, False, False, False, False],
+        "red_transition": [False, False, False, False, False, False, False, False, False, True, False, False],
+        "slope_center_5": [0.0] * 6 + [-0.001, -0.001, -0.001, 0.0, 0.0, 0.0],
+        "accel_center_5": [0.0] * 6 + [-0.0001, -0.0001, -0.0001, 0.0, 0.0, 0.0],
+    }, index=dates)
+
+
+def test_exit_variants_keep_entries_fixed_and_change_only_green_sales():
+    signals = sample_signals()
+    expected = {
+        "A_sell_50pp": [0.25, 0.50, 1.00, 0.50, 0.00],
+        "B_sell_25pp_twice": [0.25, 0.50, 1.00, 0.75, 0.50, 0.00],
+        "C_red_only": [0.25, 0.50, 1.00, 0.00],
+        "D_slope_accel_confirm": [0.25, 0.50, 1.00, 0.50, 0.00],
+    }
+    for variant, positions in expected.items():
+        stats, events = MODULE.simulate(signals, "TEST", variant)
+        assert list(events.new_position) == positions
+        assert stats["transactions"] == len(positions)
+
+
+def test_variant_d_requires_both_slope_and_acceleration_confirmation():
+    signals = sample_signals()
+    signals.loc[signals.index[6], "accel_center_5"] = 0.0
+    _, events = MODULE.simulate(signals, "TEST", "D_slope_accel_confirm")
+    assert "green_contraction_slope_accel_confirmed" not in list(events.reason)
+    assert list(events.reason) == [
+        "red_entry_tranche_1", "red_entry_tranche_2",
+        "entry_green_add_50", "red_confirmation_exit",
+    ]
+
+
+def test_buy_and_hold_matches_full_investment_return_path():
+    dates = pd.bdate_range("2025-01-01", periods=8)
+    close = pd.Series([100, 101, 99, 102, 103, 104, 102, 106], index=dates)
+    frame = pd.DataFrame({"Open": close * 0.999, "Close": close}, index=dates)
+    result = MODULE.buy_and_hold(frame, "TEST", "BUY_AND_HOLD")
+    expected = close.iloc[5] / close.iloc[2] - 1
+    assert abs(result["total_return"] - expected) < 1e-12
