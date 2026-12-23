@@ -27,7 +27,7 @@ def test_elastic_two_tranche_entry_pauses_on_expansion_and_completes_on_green():
     assert list(events.reason) == [
         "red_contraction_tranche_1_of_2",
         "red_contraction_tranche_2_of_2",
-        "green_confirmation_to_100",
+        "green_confirmation_add_50",
         "green_contraction_sell_50",
         "red_confirmation_exit",
     ]
