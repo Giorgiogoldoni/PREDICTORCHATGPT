@@ -148,7 +148,7 @@ def simulate(signals: pd.DataFrame, ticker: str, variant: str) -> tuple[dict, pd
     equity = d["equity"]
     years = max((pd.Timestamp(d.date.iloc[-1]) - pd.Timestamp(d.date.iloc[0])).days, 1) / 365.25
     final = float(equity.iloc[-1])
-    drawdown = equity / equity.cummax() - 1.0
+    drawdown = equity / np.maximum.accumulate(np.r_[1.0, equity])[1:] - 1.0
     completed = np.asarray(episode_returns, dtype=float)
     stats = {
         "ticker": ticker, "variant": variant, "sample_start": str(d.date.iloc[0].date()),
@@ -179,7 +179,7 @@ def buy_and_hold(frame: pd.DataFrame, ticker: str, variant: str) -> dict:
     returns = (nxt.Close.to_numpy(dtype=float) / daily.Close.to_numpy(dtype=float)) - 1.0
     equity = np.cumprod(1.0 + returns)
     years = max((daily.index[-1] - daily.index[0]).days, 1) / 365.25
-    dd = equity / np.maximum.accumulate(equity) - 1.0
+    dd = equity / np.maximum.accumulate(np.r_[1.0, equity])[1:] - 1.0
     final = float(equity[-1])
     return {
         "ticker": ticker, "variant": variant, "sample_start": str(nxt.index[0].date()),
@@ -247,8 +247,10 @@ def main() -> None:
                     mean_max_drawdown=("max_drawdown", "mean"), mean_exposure=("exposure", "mean"),
                     mean_transactions=("transactions", "mean"),
                     completed_trades=("completed_trades", "sum"),
+                    winning_trades=("winning_trades", "sum"),
                     losing_trades=("losing_trades", "sum"),
                     mean_win_rate=("win_rate", "mean")))
+    summary["pooled_win_rate"] = np.where(summary["completed_trades"] > 0, summary["winning_trades"] / summary["completed_trades"], np.nan)
     bh_summary = (benchmark_df.groupby("sample", as_index=False)
                   .agg(etfs=("ticker", "nunique"), mean_cagr=("cagr", "mean"),
                        mean_total_return=("total_return", "mean"),
