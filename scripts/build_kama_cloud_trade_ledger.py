@@ -28,6 +28,16 @@ def load_last_close(ticker: str) -> tuple[str | None, float | None]:
     return pd.Timestamp(close.index[-1]).strftime("%Y-%m-%d"), float(close.iloc[-1])
 
 
+def markdown_table(frame: pd.DataFrame) -> str:
+    headers = [str(c) for c in frame.columns]
+    lines = ["| " + " | ".join(headers) + " |",
+             "| " + " | ".join("---" for _ in headers) + " |"]
+    for row in frame.itertuples(index=False, name=None):
+        values = [str(v).replace("|", "\\|").replace("\\n", " ") for v in row]
+        lines.append("| " + " | ".join(values) + " |")
+    return "\\n".join(lines)
+
+
 def main() -> None:
     reports = ROOT / "reports"
     events_path = reports / "kama_cloud_exit_audit_events.csv"
@@ -149,7 +159,7 @@ def main() -> None:
             "prezzo_entrata": "Prezzo entrata/costo medio", "prezzo_uscita": "Prezzo uscita",
             "rendimento_realizzato_pct": "Rendimento realizzato",
         })
-        md.append(display.drop(columns=["valuta"]).to_markdown(index=False))
+        md.append(markdown_table(display.drop(columns=["valuta"])))
     md.extend(["", "## Posizioni ancora aperte", ""])
     if open_df.empty:
         md.append("Nessuna posizione aperta alla fine dell'ultima seduta.")
@@ -165,7 +175,7 @@ def main() -> None:
         display["Rendimento latente"] = display["Rendimento latente"].map(
             lambda v: "—" if pd.isna(v) else f"{v:+.2f}%"
         )
-        md.append(display.to_markdown(index=False))
+        md.append(markdown_table(display))
     md.extend([
         "",
         "## Note metodologiche",
