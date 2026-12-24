@@ -41,26 +41,39 @@ def cloud_frame(frame: pd.DataFrame) -> pd.DataFrame:
     green_transition = ((colour == 1) & (colour.shift(1) != 1)).fillna(False)
     red_transition = ((colour == -1) & (colour.shift(1) != -1)).fillna(False)
 
-    # Reconstruct the staged entry phase as a diagnostic, not as a personal holding.
+    # Reconstruct the exact ELASTIC 2.0 allocation path, including the
+    # experimental E exit rule. A green transition ADDS 50 percentage points
+    # to the position actually held; it does not overwrite it with 100%.
     theoretical = pd.Series(0.0, index=close.index)
     red_tranches = 0
+    red_phase_active = False
+    green_contraction_sold = False
+    position = 0.0
     for i, dt in enumerate(close.index):
         c = int(colour.iloc[i])
-        if bool(red_transition.iloc[i]):
-            red_tranches = 0
-        elif c == -1 and red_tranches == 0 and bool(first_narrow.iloc[i]):
-            red_tranches = 1
-        elif c == -1 and red_tranches == 1 and bool(narrowing.iloc[i]):
-            red_tranches = 2
         if bool(green_transition.iloc[i]):
+            red_phase_active = False
             red_tranches = 2
-            theoretical.iloc[i] = 1.0
-        elif c == -1:
-            theoretical.iloc[i] = min(.5, red_tranches * .25)
-        elif c == 1:
-            theoretical.iloc[i] = 1.0
+            green_contraction_sold = False
+            position = min(1.0, position + .50)
+        elif bool(red_transition.iloc[i]):
+            red_phase_active = False
+            red_tranches = 0
+            green_contraction_sold = False
+            position = 0.0
         else:
-            theoretical.iloc[i] = theoretical.iloc[i-1] if i else 0.0
+            if c == -1 and bool(first_narrow.iloc[i]) and position < .50:
+                red_phase_active = True
+            if red_phase_active and c == -1 and bool(narrowing.iloc[i]) and red_tranches < 2:
+                red_tranches += 1
+                position = min(.50, red_tranches * .25)
+                if red_tranches >= 2:
+                    red_phase_active = False
+            if (c == 1 and bool(first_narrow.iloc[i]) and position >= 1.0
+                    and not green_contraction_sold):
+                position = max(0.0, position - .50)
+                green_contraction_sold = True
+        theoretical.iloc[i] = position
 
     return pd.DataFrame({
         "close": close, "top": top, "bottom": bottom, "width": width,
@@ -105,6 +118,7 @@ def main():
             phase = "Neutrale / transizione"
         allocation = float(last["theoretical"])
         entry_state = ("100% teorico" if allocation >= .999 else
+                       "75% teorico" if allocation >= .749 else
                        "50% teorico" if allocation >= .499 else
                        "25% teorico" if allocation >= .249 else "0% teorico")
         recent = data.tail(CHART_BARS)
