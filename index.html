@@ -95,7 +95,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 
 <section>
 <h2>KAMA CLOUD ELASTIC 2.0 · modello sperimentale</h2>
-<p>Entrata progressiva: 25% al primo restringimento confermato della nuvola rossa, 25% al successivo restringimento mentre resta rossa, 50% al cambio verde. Se la nuvola si allarga, la tranche rossa residua attende un nuovo restringimento. Il cambio verde completa la posizione al 100%.</p>
+<p>Entrata progressiva: 25% al primo restringimento confermato della nuvola rossa, 25% al successivo restringimento mentre resta rossa, 50 punti percentuali aggiuntivi al cambio verde, sommati alla posizione già costruita (tetto 100%): se è stato acquistato solo il primo 25%, la posizione sale al 75%.</p>
 <div class="note"><strong>Stato: in validazione.</strong> Le uscite non sono ancora definitive; pendenza e velocità della nuvola saranno testate prima di fissare la regola. Nessun BUY/SELL operativo viene pubblicato.</div>
 <p class="small">Il workflow esegue il confronto a una, due e tre tranche; la variante di riferimento è <strong>two_25</strong>. Risultati descrittivi storici, senza costi, non equivalgono a una validazione fuori campione.</p>
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/KAMA_CLOUD_ELASTIC_2_0.md"><strong>Protocollo KAMA CLOUD ELASTIC 2.0</strong><span>Regole d'ingresso, uscite da validare e criteri di promozione</span></a>
@@ -117,6 +117,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <div class="kce-controls"><input id="kce-filter" type="search" placeholder="Filtra ticker o fase…" aria-label="Filtra ETF"><span class="small" id="kce-updated">Caricamento dati…</span></div>
 <div class="kce-table-wrap"><table class="kce-table"><thead><tr><th>ETF</th><th>Regime / fase</th><th>Larghezza</th><th>Pendenza / velocità</th><th>Tranche</th></tr></thead><tbody id="kce-rows"><tr><td colspan="5">Caricamento dei dati…</td></tr></tbody></table></div>
 <p class="small" style="margin-top:14px"><strong>Apri il grafico:</strong> tocca il ticker di un ETF nella prima colonna. Si apre la scheda individuale con prezzo, nuvola KAMA, regime e stato delle tranche, come in BIGCHATGPT.</p>
+<a class="link" href="docs/KAMA_CLOUD_TRADE_LEDGER.md"><strong>Registro prezzi di entrata e uscita</strong><span>Operazioni dal 1 dicembre 2026, costi medi, prezzi di vendita e posizioni ancora aperte; aggiornato dal workflow</span></a>
 </section>
 
 <section>
@@ -142,7 +143,7 @@ footer{padding-top:22px;color:var(--muted);font-size:.82rem}
 <a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT"><strong>Codice sorgente</strong><span>Repository pubblico PREDICTORCHATGPT</span></a>
 </div>
 </section>
-<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata al 19 dicembre 2026. Risultati quantitativi esplorativi; nessun modello validato.</footer>
+<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata dal workflow automatico. Risultati quantitativi esplorativi; nessun modello validato.</footer>
 </div>
 
 <script>
