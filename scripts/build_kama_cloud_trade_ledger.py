@@ -35,7 +35,7 @@ def markdown_table(frame: pd.DataFrame) -> str:
     for row in frame.itertuples(index=False, name=None):
         values = [str(v).replace("|", "\\|").replace("\\n", " ") for v in row]
         lines.append("| " + " | ".join(values) + " |")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def main() -> None:
