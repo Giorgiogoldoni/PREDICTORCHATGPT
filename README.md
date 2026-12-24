@@ -4,7 +4,8 @@
 
 **[Apri il pannello aggiornato con la tabella degli ETF e i grafici individuali](https://giorgiogoldoni.github.io/PREDICTORCHATGPT/#kama-cloud-elastic-dashboard)**
 
-**[Leggi il protocollo completo](docs/KAMA_CLOUD_ELASTIC_2_0.md)**
+**[Leggi il protocollo completo](docs/KAMA_CLOUD_ELASTIC_2_0.md)**  
+**[Registro prezzi di entrata e uscita](docs/KAMA_CLOUD_TRADE_LEDGER.md)**
 
 Il pannello riporta per ogni ETF eleggibile: regime della nuvola (verde/rossa/neutra), fase di restringimento, larghezza e variazione, pendenza, velocità, tranche teoriche e grafico prezzo + nuvola KAMA. I dati sono generati dal workflow dopo il controllo qualità delle serie adjusted. La tranche teorica non è una posizione personale. Le uscite sono ancora sperimentali e non vengono pubblicati segnali operativi BUY/SELL.
 
