@@ -1,4 +1,4 @@
-name: ETF baseline 5-10-20 sessions
+name: ETF baseline 5-10-20 sessions # includes daily KAMA Cloud price ledger
 
 on:
   push:
