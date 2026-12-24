@@ -74,5 +74,5 @@ Aggiornamento: 2026-12-18.
 
 ## Modello sperimentale: KAMA CLOUD ELASTIC 2.0
 
-La variante di riferimento per l'ingresso è `two_25`: 25% al primo restringimento della nuvola rossa, 25% al successivo restringimento in fase rossa e 50% al cambio verde. L'espansione della nuvola mette in pausa la seconda tranche; il cambio verde completa la posizione al 100%. Le varianti a una e tre tranche restano benchmark comparativi. Le uscite non sono ancora congelate e non sono promosse. Il workflow baseline esegue già il confronto e pubblica il ledger degli eventi e le metriche come artifact. [Protocollo KAMA CLOUD ELASTIC 2.0](docs/KAMA_CLOUD_ELASTIC_2_0.md).
+La variante di riferimento per l'ingresso è `two_25`: 25% al primo restringimento della nuvola rossa, 25% al successivo restringimento in fase rossa e 50 punti percentuali aggiuntivi al cambio verde, sommati alla posizione già raggiunta e con tetto del 100%. L'espansione della nuvola mette in pausa la seconda tranche; se al cambio verde è stata eseguita una sola tranche rossa, la posizione arriva al 75%. Le varianti a una e tre tranche restano benchmark comparativi. Le uscite non sono ancora congelate e non sono promosse. Il workflow baseline esegue già il confronto e pubblica il ledger degli eventi e le metriche come artifact. [Protocollo KAMA CLOUD ELASTIC 2.0](docs/KAMA_CLOUD_ELASTIC_2_0.md).
 
