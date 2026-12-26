@@ -1,7 +1,7 @@
 # KAMA CLOUD ELASTIC 2.0 — registro entrate e uscite
 
 **Periodo pubblicato:** dal 01/12/2026 all'ultima seduta disponibile.  
-**Variante:** E_current_production. **Ultimo prezzo disponibile sulle posizioni aperte:** 2026-12-23.
+**Variante:** E_current_production. **Ultimo prezzo disponibile sulle posizioni aperte:** 2026-12-24.
 
 Prezzi di esecuzione all'apertura della seduta successiva al segnale confermato in chiusura. Il prezzo di entrata sulle righe di vendita è il costo medio ponderato della posizione prima della vendita; il prezzo di uscita è il prezzo effettivo simulato di esecuzione. Rendimento realizzato per vendita calcolato rispetto a tale costo medio, senza commissioni, spread o slippage.
 
@@ -109,7 +109,7 @@ Prezzi di esecuzione all'apertura della seduta successiva al segnale confermato 
 | IWMO.MI | 50% | 94.0300 | 2026-12-23 | 94.4300 | +0.42% |
 | IWQU.MI | 50% | 80.7250 | 2026-12-23 | 80.9700 | +0.30% |
 | IWVL.MI | 50% | 70.2800 | 2026-12-23 | 70.4600 | +0.26% |
-| MCEU.PA | 50% | 142.7100 | 2026-12-23 | 146.7600 | +2.84% |
+| MCEU.PA | 50% | 142.7100 | 2026-12-24 | 147.2200 | +3.16% |
 | MEEQ.MI | 50% | 19.3520 | 2026-12-23 | 19.8520 | +2.58% |
 | MWEQ.MI | 100% | 6.2535 | 2026-12-23 | 6.3010 | +0.76% |
 | QCEU.MI | 50% | 126.8975 | 2026-12-23 | 130.2800 | +2.67% |
