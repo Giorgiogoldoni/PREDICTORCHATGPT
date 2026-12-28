@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>PREDICTORCHATGPT | ETF Forecasting Research Laboratory</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--muted:#647282;--line:#e4e9ef;--soft:#f5f8fb;--blue:#2457c5;--green:#16794b;--amber:#9a5b00;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:auto;padding:28px 20px 56px}
+header{padding:18px 0 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:.76rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;letter-spacing:-.04em;margin:10px 0}
+.lead{max-width:720px;color:var(--muted);font-size:1.05rem}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.82rem;color:#405064;background:#fff}
+.status{color:var(--green);border-color:#b9e3ce;background:#f0faf4;font-weight:700}
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.28rem;letter-spacing:-.02em;margin:0 0 14px}
+h3{font-size:1rem;margin:0 0 7px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff;min-width:0}
+.kpi{font-size:2rem;font-weight:760;letter-spacing:-.04em;line-height:1.15}
+.small{font-size:.86rem;color:var(--muted)}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:650;background:var(--soft)}
+.note{border-left:3px solid #d69a36;background:#fffaf0;padding:13px 15px;border-radius:0 9px 9px 0;color:#59421d}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.link{display:block;border:1px solid var(--line);border-radius:11px;padding:13px 15px}
+.link strong{display:block;color:var(--ink)}.link span{font-size:.84rem;color:var(--muted)}
+ul{padding-left:20px;margin:8px 0}li{margin:5px 0}
+footer{padding-top:22px;color:var(--muted);font-size:.82rem}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.links{grid-template-columns:1fr}.wrap{padding:20px 15px 40px}table{font-size:.84rem}th,td{padding:8px 6px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.kpi{font-size:1.8rem}}
+
+.kce-method{background:#f6f9ff;border:1px solid #d8e3f7;border-radius:14px;padding:18px;margin:12px 0}
+.kce-method ol{margin:8px 0;padding-left:22px}
+.kce-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.kce-controls input{padding:10px 12px;border:1px solid var(--line);border-radius:9px;min-width:220px;font:inherit}
+.kce-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.kce-table{min-width:0;table-layout:auto}.kce-table th,.kce-table td{padding:9px 7px}.kce-table td{vertical-align:middle}.kce-table td:nth-child(1){white-space:nowrap}.kce-table td:nth-child(5){white-space:nowrap}
+.kce-table tr[data-colour="1"] td:nth-child(3){color:var(--green);font-weight:750}
+.kce-table tr[data-colour="-1"] td:nth-child(3){color:var(--red);font-weight:750}
+.kce-table tr[data-colour="0"] td:nth-child(3){color:var(--amber);font-weight:750}
+.kce-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.kce-chart-card{border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}.kce-ticker{font-weight:750;color:#2457c5;text-decoration:underline;text-underline-offset:3px}.kce-ticker:active{color:#123b91}
+.kce-chart-card canvas{display:block;width:100%;height:220px}
+.kce-chart-title{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.kce-chart-title strong{font-size:1rem}
+.kce-legend{font-size:.78rem;color:var(--muted)}
+.kce-status{font-size:.82rem;color:var(--muted)}
+@media(max-width:700px){.kce-table{font-size:.78rem}.kce-table th,.kce-table td{padding:8px 5px}.kce-table th:nth-child(3),.kce-table td:nth-child(3){display:none}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">Independent research laboratory</div>
+<h1>PREDICTORCHATGPT</h1>
+<p class="lead">Laboratorio indipendente per la ricerca e la validazione di modelli predittivi sugli ETF. Obiettivo: stimare i rendimenti a 5, 10 e 20 sedute future, con confronti fuori campione e controlli anti-leakage.</p>
+<div class="meta"><span class="pill status">Run tecnico #146: SUCCESS</span><span class="pill">Controlli tecnici superati</span><span class="pill">Ultimo run: 19 dicembre 2026</span><span class="pill">Orizzonti: 5 / 10 / 20 sedute</span><span class="pill">Universo analizzato: 34 ETF</span></div>
+</header>
+
+<section>
+<h2>Stato del laboratorio</h2>
+<div class="grid">
+<div class="card"><div class="kpi">34</div><div class="small">ETF analizzati nel run 50501836913</div></div>
+<div class="card"><div class="kpi">8</div><div class="small">Modelli confrontati con la baseline zero</div></div>
+<div class="card"><div class="kpi warn">Non validate</div><div class="small">Metriche esplorative, da ricalcolare con gate graduato</div></div>
+</div>
+<p class="small">Il run #146 (50501836913) ha completato test, audit dati, walk-forward, screening delle 19 componenti KAMA Cloud, analisi di esaurimento della nuvola e registrazione dei ledger. Le previsioni sono generate e archiviate a 5, 10 e 20 sedute. Il successo tecnico non equivale a validazione predittiva.</p>
+</section>
+
+<section>
+<h2>Risultati baseline: ricalcolo metodologico in corso</h2>
+<p>Non mostriamo più i valori aggregati del primo run: un prezzo anomalo su SPEQ.MI ha contaminato le metriche e il precedente audit non distingueva correttamente le lacune pluriennali dai rendimenti giornalieri. I risultati saranno ripubblicati dopo il nuovo backtest con il gate qualità attivo.</p>
+<div class="note"><strong>Decisione metodologica:</strong> SPEQ.MI è escluso temporaneamente per un salto di prezzo di circa 100 volte seguito da un ritorno al livello precedente. NDIA.MI viene classificato come storico insufficiente con una lacuna pluriennale, non come perdita giornaliera. Nessun modello viene promosso sulla base dei vecchi numeri.</div>
+</section>
+
+<section>
+<h2>Qualità dei dati: verifica prioritaria</h2>
+<div class="note"><strong>Attenzione:</strong> sono emerse anomalie di prezzo, tra cui un salto di circa 100 volte su SPEQ.MI nell'aprile 2025, da verificare rispetto a dati del provider ed eventi societari. Le metriche attuali non sono da considerare definitive.</div>
+<ul>
+<li>Nel run #146 sono stati analizzati 34 ETF. I controlli qualità e il walk-forward sono terminati correttamente; i ticker esclusi per qualità insufficiente o anomalie restano fuori dalle metriche utilizzabili.</li>
+<li>Il controllo ora distingue salti >=50% tra date ravvicinate da lacune storiche superiori a 7 giorni; entrambi bloccano temporaneamente l'ETF dalle metriche.</li>
+<li>Il punteggio direzionale della baseline zero è ora N/A; sono aggiunti balanced accuracy, copertura direzionale e skill rispetto alla baseline zero.<br>Le previsioni giornaliere hanno target sovrapposti: servono campioni non sovrapposti o inferenza HAC/Newey-West.</li>
+<li>Holdout finale congelato, test anti-leakage estesi e correzione per multiple testing ancora da completare.</li>
+</ul>
+</section>
+
+<section>
+<h2>KAMA CLOUD ELASTIC 2.0 · modello sperimentale</h2>
+<p>Entrata progressiva: 25% al primo restringimento confermato della nuvola rossa, 25% al successivo restringimento mentre resta rossa, 50 punti percentuali aggiuntivi al cambio verde, sommati alla posizione già costruita (tetto 100%): se è stato acquistato solo il primo 25%, la posizione sale al 75%.</p>
+<div class="note"><strong>Stato: in validazione.</strong> Le uscite non sono ancora definitive; pendenza e velocità della nuvola saranno testate prima di fissare la regola. Nessun BUY/SELL operativo viene pubblicato.</div>
+<p class="small">Il workflow esegue il confronto a una, due e tre tranche; la variante di riferimento è <strong>two_25</strong>. Risultati descrittivi storici, senza costi, non equivalgono a una validazione fuori campione.</p>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/KAMA_CLOUD_ELASTIC_2_0.md"><strong>Protocollo KAMA CLOUD ELASTIC 2.0</strong><span>Regole d'ingresso, uscite da validare e criteri di promozione</span></a>
+</section>
+
+
+<section id="kama-cloud-elastic-dashboard">
+<h2>KAMA CLOUD ELASTIC 2.0 · pannello ETF</h2>
+<div class="kce-method">
+<strong>Regole del metodo</strong>
+<ol>
+<li><strong>25%</strong> al primo restringimento confermato della nuvola rossa.</li>
+<li><strong>25%</strong> al restringimento successivo mentre la nuvola resta rossa. Se si allarga, la tranche attende.</li>
+<li><strong>+50 punti percentuali</strong> al passaggio confermato al verde, sommati alla posizione effettiva e con tetto del 100% (da 25% si arriva al 75%).</li>
+</ol>
+<div class="small">Nuvola composta da 19 KAMA (5–95). Verde/rosso richiede almeno il 60% delle pendenze a 5 sedute concordi e almeno 15 componenti valide. Segnale al close, esecuzione teorica alla seduta successiva.</div>
+</div>
+<div class="note"><strong>Uscite ancora sperimentali:</strong> la variante E vende 50 punti percentuali al primo restringimento verde soltanto se la posizione è al 100%; il cambio al rosso chiude il residuo. Pendenza e velocità restano diagnostiche. Le tranche sono una ricostruzione teorica, non una posizione reale. Nessun BUY/SELL operativo.</div>
+<div class="kce-controls"><input id="kce-filter" type="search" placeholder="Filtra ticker o fase…" aria-label="Filtra ETF"><span class="small" id="kce-updated">Caricamento dati…</span></div>
+<div class="kce-table-wrap"><table class="kce-table"><thead><tr><th>ETF</th><th>Regime / fase</th><th>Larghezza</th><th>Pendenza / velocità</th><th>Tranche</th></tr></thead><tbody id="kce-rows"><tr><td colspan="5">Caricamento dei dati…</td></tr></tbody></table></div>
+<p class="small" style="margin-top:14px"><strong>Apri il grafico:</strong> tocca il ticker di un ETF nella prima colonna. Si apre la scheda individuale con prezzo, nuvola KAMA, regime e stato delle tranche, come in BIGCHATGPT.</p>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/KAMA_CLOUD_TRADE_LEDGER.md"><strong>Registro prezzi di entrata e uscita</strong><span>Operazioni dal 1 dicembre 2026, costi medi, prezzi di vendita e posizioni ancora aperte; aggiornato dal workflow</span></a>
+</section>
+
+<section>
+<h2>Prossime attività</h2>
+<div class="grid">
+<div class="card"><h3>1 · Dati</h3><p class="small">Report automatico outlier attivo; prossima verifica: ticker, venue, split e anomalie storiche.</p></div>
+<div class="card"><h3>2 · Validazione</h3><p class="small">Test causali più forti, campioni non sovrapposti, HAC e confronto esplicito con benchmark.</p></div>
+<div class="card"><h3>3 · Indicatori</h3><p class="small">Valutazione separata di KAMAL5, KAMA Cloud e Heikin Ashi.</p></div>
+<div class="card"><h3>4 · Modelli AI</h3><p class="small">Chronos-3, TimesFM 2.5 e KiT solo dopo una baseline affidabile.</p></div>
+<div class="card"><h3>5 · Dashboard</h3><p class="small">Previsioni, errori, copertura e confronto per ETF, categoria e orizzonte.</p></div>
+<div class="card"><h3>6 · Promozione</h3><p class="small">Nessun BUY/SELL automatico: promozione solo dopo test fuori campione replicabili.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Documentazione e risultati</h2>
+<div class="links">
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/actions/runs/50501836913"><strong>Run baseline 5/10/20 · GitHub Actions</strong><span>Workflow completo e archivio risultati</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/VALIDATION_PROTOCOL.md"><strong>Protocollo di validazione</strong><span>Regole metodologiche e criteri di promozione</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/BASELINE_ENGINE.md"><strong>Motore baseline</strong><span>Modelli, metriche, esecuzione e limiti</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/UNIVERSE.md"><strong>Universo ETF</strong><span>Perimetro e classificazione degli strumenti</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/blob/main/docs/MODEL_REGISTER.md"><strong>Registro modelli</strong><span>Modelli candidati e stato della ricerca</span></a>
+<a class="link" href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT"><strong>Codice sorgente</strong><span>Repository pubblico PREDICTORCHATGPT</span></a>
+</div>
+</section>
+<footer>Progetto di ricerca sperimentale. I risultati storici non garantiscono accuratezza futura. Nessun segnale operativo o raccomandazione d'investimento è generato da questa pagina.<br>Pagina aggiornata dal workflow automatico. Risultati quantitativi esplorativi; nessun modello validato.</footer>
+</div>
+
+<script>
+(async function(){
+ const body=document.getElementById('kce-rows'), filter=document.getElementById('kce-filter');
+ let items=[];
+ const fmt=(v,d=4)=>v==null?'n/d':Number(v).toFixed(d);
+ const pct=v=>v==null?'n/d':(Number(v)*100).toFixed(2)+'%';
+ function draw(canvas,points){
+  const ctx=canvas.getContext('2d'), w=canvas.clientWidth||560, h=220, ratio=window.devicePixelRatio||1;
+  canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+  const pad={l:42,r:10,t:12,b:25}, iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const vals=points.flatMap(p=>[p[1],p[2],p[3]]).filter(Number.isFinite);
+  const lo=Math.min(...vals), hi=Math.max(...vals), span=(hi-lo)||1;
+  const x=i=>pad.l+i*iw/Math.max(1,points.length-1), y=v=>pad.t+(hi-v)*ih/span;
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#e7ebf0';ctx.lineWidth=1;
+  for(let k=0;k<4;k++){let yy=pad.t+k*ih/3;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();}
+  let start=0;
+  while(start<points.length){
+   let c=points[start][4],end=start+1;while(end<points.length&&points[end][4]===c)end++;
+   ctx.beginPath();for(let i=start;i<end;i++)ctx.lineTo(x(i),y(points[i][2]));
+   for(let i=end-1;i>=start;i--)ctx.lineTo(x(i),y(points[i][3]));
+   ctx.closePath();ctx.fillStyle=c===1?'rgba(22,121,75,.22)':c===-1?'rgba(180,35,24,.20)':'rgba(120,130,145,.16)';ctx.fill();
+   start=end;
+  }
+  ctx.beginPath();points.forEach((p,i)=>{if(i===0)ctx.moveTo(x(i),y(p[1]));else ctx.lineTo(x(i),y(p[1]));});
+  ctx.strokeStyle='#17212b';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle='#647282';ctx.font='11px system-ui';ctx.fillText(hi.toFixed(2),3,14);ctx.fillText(lo.toFixed(2),3,h-10);
+  ctx.fillText(points[0][0],pad.l,h-6);ctx.textAlign='right';ctx.fillText(points[points.length-1][0],w-8,h-6);
+ }
+ function render(){
+  const q=filter.value.trim().toLowerCase();
+  const shown=items.filter(a=>(a.ticker+' '+a.phase+' '+a.colour_label).toLowerCase().includes(q));
+  body.innerHTML=shown.map(a=>'<tr data-colour="'+a.colour+'"><td><a class="kce-ticker" href="grafico.html?t='+encodeURIComponent(a.ticker)+'" aria-label="Apri grafico '+a.ticker+'"><strong>'+a.ticker+'</strong></a><div class="small">'+a.last_date+'</div></td><td><strong>'+a.colour_label+'</strong><div class="small">'+a.phase+'</div></td><td>'+fmt(a.width,5)+'<div class="small">Δ5g '+fmt(a.width_change_5d,5)+'</div></td><td>'+pct(a.slope)+'<div class="small">Vel. '+fmt(a.velocity,6)+'</div></td><td>'+a.entry_state+'</td></tr>').join('')||'<tr><td colspan="5">Nessun ETF corrispondente.</td></tr>';
+ }
+ try{
+  const res=await fetch('dashboard/kama_cloud_current.json?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('Dati non ancora pubblicati');
+  const data=await res.json();items=data.items||[];
+  document.getElementById('kce-updated').textContent=items.length+' ETF · aggiornamento '+new Date(data.updated_at).toLocaleString('it-IT')+' · '+data.method_note;
+  render();filter.addEventListener('input',render);
+ }catch(e){body.innerHTML='<tr><td colspan="5">Dati KAMA Cloud non ancora disponibili. Il workflow di aggiornamento deve completare il calcolo.</td></tr>';document.getElementById('kce-updated').textContent=e.message;}
+})();
+</script>
+</body>
+</html>
