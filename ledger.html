@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff">
+<title>KAMA CLOUD ELASTIC 2.0 | Registro cronologico</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--muted:#647282;--line:#e4e9ef;--soft:#f5f8fb;--blue:#2457c5;--green:#16794b;--red:#b42318;--amber:#9a5b00}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1500px;margin:auto;padding:20px 22px 48px}header{padding:10px 0 18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--blue);font-weight:800}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.12;margin:7px 0}.lead{color:var(--muted);margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.nav a{border:1px solid var(--line);border-radius:9px;padding:8px 11px;text-decoration:none;color:var(--blue);font-weight:650}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:#405064;font-size:12px}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);gap:16px;margin-top:18px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.panel-head{padding:14px 15px;border-bottom:1px solid var(--line);background:#fff}
+h2{font-size:17px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px}
+.tools{display:flex;gap:8px;align-items:center;margin-top:11px}.tools input{width:100%;max-width:340px;padding:9px 11px;border:1px solid #d5dce5;border-radius:8px;font:inherit}
+.scroll{overflow:auto;max-height:76vh}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th,td{text-align:right;padding:9px 9px;border-bottom:1px solid #edf0f3}th{position:sticky;top:0;background:var(--soft);color:#586678;font-weight:700;z-index:1}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2}th:first-child{background:var(--soft);z-index:3}
+.ticker{font-weight:800;color:var(--blue);text-decoration:underline;text-underline-offset:3px}.ticker:hover{color:#123b91}.buy{color:var(--green);font-weight:750}.sell{color:var(--red);font-weight:750}.positive{color:var(--green)}.negative{color:var(--red)}
+.empty{padding:18px;color:var(--muted)}footer{padding-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.scroll{max-height:65vh}.wrap{padding:15px 12px 35px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="eyebrow">Registro operativo simulato · ricerca</div><h1>KAMA CLOUD ELASTIC 2.0</h1>
+<p class="lead">Registro cronologico delle entrate e delle uscite, con dettaglio delle posizioni teoriche ancora aperte. I ticker aprono la relativa scheda grafica.</p>
+<div class="meta"><span class="pill" id="status">Caricamento registri…</span><span class="pill">Ordine: esecuzione più recente in alto</span><span class="pill">Prezzi nella valuta di quotazione</span></div>
+<nav class="nav"><a href="dashboard.html#kama-cloud-elastic-dashboard">Pannello ETF · 34 strumenti</a><a href="docs/KAMA_CLOUD_TRADE_LEDGER.md">Registro completo Markdown</a><a href="https://github.com/Giorgiogoldoni/PREDICTORCHATGPT/actions">Workflow GitHub</a></nav>
+</header>
+<div class="layout">
+<section class="panel"><div class="panel-head"><h2>Operazioni cronologiche</h2><div class="sub" id="trade-count">Acquisti e vendite simulati</div><div class="tools"><input id="trade-filter" type="search" placeholder="Cerca ticker o operazione…" aria-label="Cerca operazioni"></div></div>
+<div class="scroll"><table><thead><tr><th>Ticker</th><th>Segnale</th><th>Esecuzione</th><th>Operazione</th><th>Variazione</th><th>Prima</th><th>Dopo</th><th>Prezzo entrata / costo medio</th><th>Prezzo uscita</th><th>Risultato</th></tr></thead><tbody id="trades"><tr><td colspan="10" class="empty">Lettura del registro…</td></tr></tbody></table></div></section>
+<aside class="panel"><div class="panel-head"><h2>Posizioni ancora aperte</h2><div class="sub" id="position-count">Costo medio e ultimo prezzo disponibile per ETF</div><div class="tools"><input id="position-filter" type="search" placeholder="Cerca ticker…" aria-label="Cerca posizioni aperte"></div></div>
+<div class="scroll"><table><thead><tr><th>Ticker</th><th>Quota</th><th>Costo medio</th><th>Data prezzo</th><th>Ultimo prezzo</th><th>P/L latente</th></tr></thead><tbody id="positions"><tr><td colspan="6" class="empty">Lettura delle posizioni…</td></tr></tbody></table></div></aside>
+</div>
+<footer>Simulazione di ricerca, non portafoglio reale e non ordini. Il segnale è rilevato alla chiusura e l'esecuzione teorica è attribuita alla seduta successiva. Nessun prezzo o segnale viene stimato in assenza del dato pubblicato dal workflow.</footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+function parseCSV(text){const rows=[];let row=[],v='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=false;else v+=c;}else if(c==='"')q=true;else if(c===','){row.push(v);v='';}else if(c==='\n'){row.push(v.replace(/\r$/,''));if(row.some(x=>x!==''))rows.push(row);row=[];v='';}else v+=c;}if(v!==''||row.length){row.push(v.replace(/\r$/,''));rows.push(row);}const head=rows.shift()||[];return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=(v,d=4)=>v===''||v==null?'—':Number(v).toFixed(d);
+const p=(v,d=2)=>v===''||v==null?'—':Number(v).toFixed(d)+'%';
+const ticker=t=>'<a class="ticker" href="grafico.html?t='+encodeURIComponent(t)+'" aria-label="Apri grafico '+esc(t)+'">'+esc(t)+'</a>';
+let trades=[],positions=[];
+function drawTrades(){const q=$('trade-filter').value.trim().toLowerCase();const rows=trades.filter(x=>(x.ticker+' '+x.operazione+' '+x.motivo).toLowerCase().includes(q));$('trade-count').textContent=rows.length+' operazioni · ordinate dalla più recente';$('trades').innerHTML=rows.map(x=>'<tr><td>'+ticker(x.ticker)+'</td><td>'+esc(x.data_segnale)+'</td><td>'+esc(x.data_esecuzione)+'</td><td class="'+(x.operazione==='ACQUISTO'?'buy':'sell')+'">'+esc(x.operazione)+'</td><td>'+p(x.variazione_posizione_pp,0)+'</td><td>'+p(x.posizione_prima_pct,0)+'</td><td>'+p(x.posizione_dopo_pct,0)+'</td><td>'+n(x.prezzo_entrata,4)+'</td><td>'+n(x.prezzo_uscita,4)+'</td><td class="'+(Number(x.rendimento_realizzato_pct)>=0?'positive':'negative')+'">'+p(x.rendimento_realizzato_pct)+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">Nessuna operazione corrispondente.</td></tr>';}
+function drawPositions(){const q=$('position-filter').value.trim().toLowerCase();const rows=positions.filter(x=>x.ticker.toLowerCase().includes(q));$('position-count').textContent=rows.length+' posizioni aperte · ultimo prezzo effettivamente pubblicato';$('positions').innerHTML=rows.map(x=>'<tr><td>'+ticker(x.ticker)+'</td><td>'+p(x.posizione_aperta_pct,0)+'</td><td>'+n(x.prezzo_medio_entrata,4)+'</td><td>'+esc(x.ultima_data_prezzo)+'</td><td>'+n(x.ultimo_prezzo,4)+'</td><td class="'+(Number(x.rendimento_latente_pct)>=0?'positive':'negative')+'">'+p(x.rendimento_latente_pct)+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">Nessuna posizione corrispondente.</td></tr>';}
+Promise.all([fetch('reports/kama_cloud_trade_ledger.csv?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Registro operazioni non disponibile');return r.text()}),fetch('reports/kama_cloud_open_positions.csv?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Registro posizioni non disponibile');return r.text()})]).then(([a,b])=>{trades=parseCSV(a);positions=parseCSV(b);trades.sort((x,y)=>(y.data_esecuzione||'').localeCompare(x.data_esecuzione||'')||(y.data_segnale||'').localeCompare(x.data_segnale||'')||x.ticker.localeCompare(y.ticker));positions.sort((x,y)=>x.ticker.localeCompare(y.ticker));drawTrades();drawPositions();const latest=trades.reduce((m,x)=>x.data_esecuzione>m?x.data_esecuzione:m,'');$('status').textContent=trades.length+' operazioni · '+positions.length+' posizioni · ultima esecuzione '+latest;}).catch(e=>{$('status').textContent='Errore caricamento dati';$('trades').innerHTML='<tr><td colspan="10" class="empty">'+esc(e.message)+'</td></tr>';$('positions').innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>';});
+$('trade-filter').addEventListener('input',drawTrades);$('position-filter').addEventListener('input',drawPositions);
+})();
+</script></body></html>
