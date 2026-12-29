@@ -14,6 +14,15 @@ Costruire la posizione in modo graduale durante il restringimento della KAMA Clo
 - Primo restringimento confermato: prima chiusura con larghezza inferiore alla seduta precedente, dopo un massimo locale di larghezza confermato senza usare dati futuri.
 - Segnale alla chiusura; esecuzione all'apertura della seduta successiva.
 
+## Indicazioni mostrate nel pannello e nel registro
+
+- **ACQUISTO:** apertura di una nuova posizione, quando la quota precedente è zero.
+- **INCREMENTO:** aumento di una posizione già aperta.
+- **RIDUCI:** riduzione parziale oppure chiusura completa della posizione, secondo la variazione registrata.
+- **MANTIENI:** nessuna variazione della posizione; è uno stato descrittivo del pannello e non genera una riga di movimento nel registro.
+
+Queste quattro diciture descrivono esclusivamente la simulazione sperimentale. Non sono ordini reali né raccomandazioni.
+
 ## Entrate
 
 1. **25%** al primo restringimento confermato mentre la nuvola è ROSSA.
