@@ -1,1 +1,2 @@
 ticker,category,origin_date,target_date,horizon,state,actual_direction,actual_log_return,model,model_version,source_sha,run_id
+MCEU.PA,MOMENTUM,2026-12-17,2026-12-28,5,1,1,0.04317025446192901,kama_ha_contrarian_agreement,50b09beaede650173108c42005a7c396496a0884b2875d30dc732412bcfa8eb6,eff1179c092d089400a80d990d6383a95cb3642b,50633784440

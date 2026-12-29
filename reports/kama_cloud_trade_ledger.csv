@@ -48,35 +48,42 @@ CSPXJ.MI,2026-12-15,2026-12-16,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0
 IAPD.MI,2026-12-15,2026-12-16,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,27.831336,26.662779,-4.199,valuta di quotazione del ticker
 IWVL.MI,2026-12-16,2026-12-17,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,70.200001,68.690002,-2.151,valuta di quotazione del ticker
 XDEV.MI,2026-12-16,2026-12-17,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,72.75,71.139999,-2.213,valuta di quotazione del ticker
-CSSPX.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,741.309998,,,valuta di quotazione del ticker
-EIMI.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,44.115002,,,valuta di quotazione del ticker
-IEVL.MI,2026-12-17,2026-12-22,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,13.825,13.908,0.6,valuta di quotazione del ticker
-IEWQ.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,7.281,,,valuta di quotazione del ticker
-ISAC.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,108.82,,,valuta di quotazione del ticker
-IWMO.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,93.949997,,,valuta di quotazione del ticker
-IWQU.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,80.690002,,,valuta di quotazione del ticker
-IWVL.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,70.150002,,,valuta di quotazione del ticker
-QDVB.DE,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,17.025999,,,valuta di quotazione del ticker
-QDVI.DE,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,16.458,,,valuta di quotazione del ticker
-SJPA.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,72.690002,,,valuta di quotazione del ticker
-SMEA.MI,2026-12-17,2026-12-22,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,105.834999,106.239998,0.383,valuta di quotazione del ticker
-SWDA.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,130.779999,,,valuta di quotazione del ticker
-VCEU.MI,2026-12-17,2026-12-22,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,488.350006,480.100006,-1.689,valuta di quotazione del ticker
-XDEM.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,79.129997,,,valuta di quotazione del ticker
-XDEV.MI,2026-12-17,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,72.669998,,,valuta di quotazione del ticker
-CSPXJ.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,213.869995,,,valuta di quotazione del ticker
-CSSPX.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,741.450012,,,valuta di quotazione del ticker
-IAPD.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,27.68,,,valuta di quotazione del ticker
-ISAC.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,108.940002,,,valuta di quotazione del ticker
-IWMO.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,94.110001,,,valuta di quotazione del ticker
-IWQU.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,80.760002,,,valuta di quotazione del ticker
-IWVL.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,70.410004,,,valuta di quotazione del ticker
-MWEQ.MI,2026-12-22,2026-12-23,ACQUISTO,entry_green_add_50,50.0,50.0,100.0,6.278,,,valuta di quotazione del ticker
-QDVB.DE,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,17.048,,,valuta di quotazione del ticker
-QDVI.DE,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,16.502001,,,valuta di quotazione del ticker
-SJPA.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,72.580002,,,valuta di quotazione del ticker
-SMEA.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,106.839996,,,valuta di quotazione del ticker
-SWDA.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,130.960007,,,valuta di quotazione del ticker
-VCEU.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,485.25,,,valuta di quotazione del ticker
-XDEM.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,79.209999,,,valuta di quotazione del ticker
-XDEV.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,72.980003,,,valuta di quotazione del ticker
+CSSPX.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,742.419983,,,valuta di quotazione del ticker
+EIMI.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,44.970001,,,valuta di quotazione del ticker
+IEVL.MI,2026-12-17,2026-12-21,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,13.825,13.746,-0.571,valuta di quotazione del ticker
+IEWQ.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,7.359,,,valuta di quotazione del ticker
+ISAC.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,109.080002,,,valuta di quotazione del ticker
+IWMO.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,94.629997,,,valuta di quotazione del ticker
+IWQU.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,80.790001,,,valuta di quotazione del ticker
+IWVL.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,70.260002,,,valuta di quotazione del ticker
+QDVB.DE,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,17.096001,,,valuta di quotazione del ticker
+QDVI.DE,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,16.57,,,valuta di quotazione del ticker
+SJPA.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,72.730003,,,valuta di quotazione del ticker
+SMEA.MI,2026-12-17,2026-12-21,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,105.834999,105.279999,-0.524,valuta di quotazione del ticker
+SWDA.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,130.779999,,,valuta di quotazione del ticker
+VCEU.MI,2026-12-17,2026-12-21,VENDITA TOTALE,red_confirmation_exit,-50.0,50.0,0.0,488.350006,473.600006,-3.02,valuta di quotazione del ticker
+XDEM.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,79.620003,,,valuta di quotazione del ticker
+XDEV.MI,2026-12-17,2026-12-21,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,72.800003,,,valuta di quotazione del ticker
+CSPXJ.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,211.690002,,,valuta di quotazione del ticker
+CSSPX.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,741.309998,,,valuta di quotazione del ticker
+IAPD.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,27.51,,,valuta di quotazione del ticker
+IEVL.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,13.908,,,valuta di quotazione del ticker
+ISAC.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,108.82,,,valuta di quotazione del ticker
+IWMO.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,93.949997,,,valuta di quotazione del ticker
+IWQU.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,80.690002,,,valuta di quotazione del ticker
+IWVL.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,70.150002,,,valuta di quotazione del ticker
+MWEQ.MI,2026-12-21,2026-12-22,ACQUISTO,entry_green_add_50,50.0,50.0,100.0,6.269,,,valuta di quotazione del ticker
+QDVB.DE,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,17.025999,,,valuta di quotazione del ticker
+QDVI.DE,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,16.458,,,valuta di quotazione del ticker
+SJPA.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,72.690002,,,valuta di quotazione del ticker
+SMEA.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,106.239998,,,valuta di quotazione del ticker
+SWDA.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,130.779999,,,valuta di quotazione del ticker
+VCEU.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_1,25.0,0.0,25.0,480.100006,,,valuta di quotazione del ticker
+XDEM.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,79.129997,,,valuta di quotazione del ticker
+XDEV.MI,2026-12-21,2026-12-22,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,72.669998,,,valuta di quotazione del ticker
+CSPXJ.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,213.869995,,,valuta di quotazione del ticker
+IAPD.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,27.68,,,valuta di quotazione del ticker
+VCEU.MI,2026-12-22,2026-12-23,ACQUISTO,red_entry_tranche_2,25.0,25.0,50.0,485.25,,,valuta di quotazione del ticker
+IEQU.MI,2026-12-23,2026-12-28,ACQUISTO,entry_green_add_50,50.0,50.0,100.0,12.816,,,valuta di quotazione del ticker
+IEWQ.MI,2026-12-23,2026-12-28,ACQUISTO,entry_green_add_50,50.0,25.0,75.0,7.295,,,valuta di quotazione del ticker
+XDWH.MI,2026-12-23,2026-12-28,ACQUISTO,entry_green_add_50,50.0,50.0,100.0,62.810001,,,valuta di quotazione del ticker
